@@ -1,0 +1,704 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 110;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		C40DC10D30A9F2CC00B1C856 /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C40DC10C30A9F2CC00B1C856 /* Apple2Kit */; };
+		C413A78230ACB667002799AF /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C413A78130ACB667002799AF /* Apple2Kit */; };
+		C427E1CD30C4305B00BFE79F /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C427E1CC30C4305B00BFE79F /* Apple2Kit */; };
+		C427E1CF30C4306300BFE79F /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C427E1CE30C4306300BFE79F /* Apple2Kit */; };
+		C455C24D30BDAFE700B05AD9 /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C455C24C30BDAFE700B05AD9 /* Apple2Kit */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		C4259F8F309DB6A90088957C /* Apple2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Apple2.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C4F0000130B0000000000002 /* Apple2TV.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Apple2TV.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C4F0000130B0000000000101 /* Apple2Touch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Apple2Touch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		C4F0000130B000000000000D /* Exceptions for "Apple2" folder in "Apple2" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = C4259F8E309DB6A90088957C /* Apple2 */;
+		};
+		C4F0000130B000000000000E /* Exceptions for "Apple2TV" folder in "Apple2TV" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = C4F0000130B0000000000008 /* Apple2TV */;
+		};
+		C4F0000130B0000000000103 /* Exceptions for "Apple2Touch" folder in "Apple2Touch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = C4F0000130B0000000000108 /* Apple2Touch */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		C4259F91309DB6A90088957C /* Apple2 */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C4F0000130B000000000000D /* Exceptions for "Apple2" folder in "Apple2" target */,
+			);
+			path = Apple2;
+			sourceTree = "<group>";
+		};
+		C4F0000130B0000000000003 /* Apple2TV */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C4F0000130B000000000000E /* Exceptions for "Apple2TV" folder in "Apple2TV" target */,
+			);
+			path = Apple2TV;
+			sourceTree = "<group>";
+		};
+		C4F0000130B0000000000004 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		C4F0000130B0000000000102 /* Apple2Touch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C4F0000130B0000000000103 /* Exceptions for "Apple2Touch" folder in "Apple2Touch" target */,
+			);
+			path = Apple2Touch;
+			sourceTree = "<group>";
+		};
+		C4F0000130B0000000000104 /* SharedUI */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SharedUI;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C4259F8C309DB6A90088957C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				C455C24D30BDAFE700B05AD9 /* Apple2Kit in Frameworks */,
+				C40DC10D30A9F2CC00B1C856 /* Apple2Kit in Frameworks */,
+				C413A78230ACB667002799AF /* Apple2Kit in Frameworks */,
+			);
+		};
+		C4F0000130B0000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				C427E1CF30C4306300BFE79F /* Apple2Kit in Frameworks */,
+			);
+		};
+		C4F0000130B0000000000105 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				C427E1CD30C4305B00BFE79F /* Apple2Kit in Frameworks */,
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		C40DC10E30A9FF5B00B1C856 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		C4259F86309DB6A90088957C = {
+			isa = PBXGroup;
+			children = (
+				C4259F91309DB6A90088957C /* Apple2 */,
+				C4F0000130B0000000000102 /* Apple2Touch */,
+				C4F0000130B0000000000003 /* Apple2TV */,
+				C4F0000130B0000000000004 /* Shared */,
+				C4F0000130B0000000000104 /* SharedUI */,
+				C40DC10E30A9FF5B00B1C856 /* Frameworks */,
+				C4259F90309DB6A90088957C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C4259F90309DB6A90088957C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C4259F8F309DB6A90088957C /* Apple2.app */,
+				C4F0000130B0000000000101 /* Apple2Touch.app */,
+				C4F0000130B0000000000002 /* Apple2TV.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C4259F8E309DB6A90088957C /* Apple2 */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C4259F9A309DB6AA0088957C /* Build configuration list for PBXNativeTarget "Apple2" */;
+			buildPhases = (
+				C4259F8B309DB6A90088957C /* Sources */,
+				C4259F8C309DB6A90088957C /* Frameworks */,
+				C4259F8D309DB6A90088957C /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				C4259F91309DB6A90088957C /* Apple2 */,
+				C4F0000130B0000000000004 /* Shared */,
+				C4F0000130B0000000000104 /* SharedUI */,
+			);
+			name = Apple2;
+			packageProductDependencies = (
+				C40DC10C30A9F2CC00B1C856 /* Apple2Kit */,
+				C413A78130ACB667002799AF /* Apple2Kit */,
+				C455C24C30BDAFE700B05AD9 /* Apple2Kit */,
+			);
+			productName = Apple2;
+			productReference = C4259F8F309DB6A90088957C /* Apple2.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C4F0000130B0000000000008 /* Apple2TV */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C4F0000130B000000000000B /* Build configuration list for PBXNativeTarget "Apple2TV" */;
+			buildPhases = (
+				C4F0000130B0000000000006 /* Sources */,
+				C4F0000130B0000000000005 /* Frameworks */,
+				C4F0000130B0000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				C4F0000130B0000000000003 /* Apple2TV */,
+				C4F0000130B0000000000004 /* Shared */,
+			);
+			name = Apple2TV;
+			packageProductDependencies = (
+				C427E1CE30C4306300BFE79F /* Apple2Kit */,
+			);
+			productName = Apple2TV;
+			productReference = C4F0000130B0000000000002 /* Apple2TV.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C4F0000130B0000000000108 /* Apple2Touch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C4F0000130B000000000010B /* Build configuration list for PBXNativeTarget "Apple2Touch" */;
+			buildPhases = (
+				C4F0000130B0000000000106 /* Sources */,
+				C4F0000130B0000000000105 /* Frameworks */,
+				C4F0000130B0000000000107 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				C4F0000130B0000000000004 /* Shared */,
+				C4F0000130B0000000000102 /* Apple2Touch */,
+				C4F0000130B0000000000104 /* SharedUI */,
+			);
+			name = Apple2Touch;
+			packageProductDependencies = (
+				C427E1CC30C4305B00BFE79F /* Apple2Kit */,
+			);
+			productName = Apple2Touch;
+			productReference = C4F0000130B0000000000101 /* Apple2Touch.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C4259F87309DB6A90088957C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					C4259F8E309DB6A90088957C = {
+						CreatedOnToolsVersion = 27.0;
+					};
+				};
+			};
+			buildConfigurationList = C4259F8A309DB6A90088957C /* Build configuration list for PBXProject "Apple2" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = C4259F86309DB6A90088957C;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C427E1CB30C4304F00BFE79F /* XCRemoteSwiftPackageReference "Apple2Kit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C4259F90309DB6A90088957C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C4259F8E309DB6A90088957C /* Apple2 */,
+				C4F0000130B0000000000108 /* Apple2Touch */,
+				C4F0000130B0000000000008 /* Apple2TV */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C4259F8D309DB6A90088957C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		C4F0000130B0000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		C4F0000130B0000000000107 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C4259F8B309DB6A90088957C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		C4F0000130B0000000000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		C4F0000130B0000000000106 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		C4259F98309DB6AA0088957C /* Debug configuration for PBXProject "Apple2" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_BUNDLE_ID = com.mdaskalov.Apple2;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 474MP6CJ8V;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		C4259F99309DB6AA0088957C /* Release configuration for PBXProject "Apple2" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_BUNDLE_ID = com.mdaskalov.Apple2;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 474MP6CJ8V;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		C4259F9B309DB6AA0088957C /* Debug configuration for PBXNativeTarget "Apple2" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 2;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 474MP6CJ8V;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Apple2/Info.plist;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		C4259F9C309DB6AA0088957C /* Release configuration for PBXNativeTarget "Apple2" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 2;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 474MP6CJ8V;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Apple2/Info.plist;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		C4F0000130B0000000000009 /* Debug configuration for PBXNativeTarget "Apple2TV" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = 474MP6CJ8V;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Apple2TV/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Apple2;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)TV";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 18.0;
+			};
+			name = Debug;
+		};
+		C4F0000130B000000000000A /* Release configuration for PBXNativeTarget "Apple2TV" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = 474MP6CJ8V;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Apple2TV/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Apple2;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)TV";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 18.0;
+			};
+			name = Release;
+		};
+		C4F0000130B0000000000109 /* Debug configuration for PBXNativeTarget "Apple2Touch" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = 474MP6CJ8V;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Apple2Touch/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Apple2;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C4F0000130B000000000010A /* Release configuration for PBXNativeTarget "Apple2Touch" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = 474MP6CJ8V;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Apple2Touch/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Apple2;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C4259F8A309DB6A90088957C /* Build configuration list for PBXProject "Apple2" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C4259F98309DB6AA0088957C /* Debug configuration for PBXProject "Apple2" */,
+				C4259F99309DB6AA0088957C /* Release configuration for PBXProject "Apple2" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		C4259F9A309DB6AA0088957C /* Build configuration list for PBXNativeTarget "Apple2" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C4259F9B309DB6AA0088957C /* Debug configuration for PBXNativeTarget "Apple2" */,
+				C4259F9C309DB6AA0088957C /* Release configuration for PBXNativeTarget "Apple2" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		C4F0000130B000000000000B /* Build configuration list for PBXNativeTarget "Apple2TV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C4F0000130B0000000000009 /* Debug configuration for PBXNativeTarget "Apple2TV" */,
+				C4F0000130B000000000000A /* Release configuration for PBXNativeTarget "Apple2TV" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		C4F0000130B000000000010B /* Build configuration list for PBXNativeTarget "Apple2Touch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C4F0000130B0000000000109 /* Debug configuration for PBXNativeTarget "Apple2Touch" */,
+				C4F0000130B000000000010A /* Release configuration for PBXNativeTarget "Apple2Touch" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C427E1CB30C4304F00BFE79F /* XCRemoteSwiftPackageReference "Apple2Kit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/mdaskalov/Apple2Kit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.14.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C40DC10C30A9F2CC00B1C856 /* Apple2Kit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Apple2Kit;
+		};
+		C413A78130ACB667002799AF /* Apple2Kit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Apple2Kit;
+		};
+		C427E1CC30C4305B00BFE79F /* Apple2Kit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C427E1CB30C4304F00BFE79F /* XCRemoteSwiftPackageReference "Apple2Kit" */;
+			productName = Apple2Kit;
+		};
+		C427E1CE30C4306300BFE79F /* Apple2Kit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C427E1CB30C4304F00BFE79F /* XCRemoteSwiftPackageReference "Apple2Kit" */;
+			productName = Apple2Kit;
+		};
+		C455C24C30BDAFE700B05AD9 /* Apple2Kit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Apple2Kit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = C4259F87309DB6A90088957C /* Project object */;
+	validationLevel = 1;
+}
