@@ -4,8 +4,8 @@ import SwiftUI
 /// What the Mac has in its menus and toolbar: the machine's controls, the
 /// drives, binaries and the memory, the clipboard, the display, the sound,
 /// keyboard, joystick, peripherals and model, the hard disks, the info.  A
-/// sheet with pages for what the Mac has as submenus, from a button over
-/// the screen's top right corner (`ContentView`).
+/// sheet with pages for what the Mac has as submenus, from a button in the
+/// glass capsule at the top right (`ContentView`).
 /// An action that goes on with the Apple closes the sheet first and runs
 /// once it's gone, so the file dialogs it may open can come up.
 struct MachineMenu: View {
@@ -19,9 +19,8 @@ struct MachineMenu: View {
         } label: {
             Image(systemName: "ellipsis")
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.8))
-                .frame(width: 36, height: 36)
-                .background(.white.opacity(0.15), in: Circle())
+                .foregroundStyle(.white)
+                .frame(width: 40, height: 36)
         }
         .accessibilityLabel("Machine")
             .sheet(isPresented: $shows, onDismiss: {
@@ -42,6 +41,7 @@ private struct MachinePanel: View {
     @Bindable var model: Apple2
     let close: (@escaping () -> Void) -> Void
     @AppStorage("ScreenStyle") private var style = Screen.Style.color
+    @AppStorage("ShowsInfo") private var showsInfo = true
 
     var body: some View {
         NavigationStack {
@@ -56,12 +56,7 @@ private struct MachinePanel: View {
                     if model.paused {
                         Button("Step Instruction", systemImage: "forward.frame", action: model.step)
                     }
-                    NavigationLink {
-                        ScrollView { MachineInfoView(model) }
-                            .navigationTitle("Info")
-                    } label: {
-                        Label("Info", systemImage: "info.circle")
-                    }
+                    Toggle("Info", systemImage: "info.circle", isOn: $showsInfo)
                 }
                 Section {
                     ForEach(0 ..< model.drives.count, id: \.self) { drive in
