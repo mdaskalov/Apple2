@@ -15,12 +15,15 @@ import Foundation
 /// | `NAME.bin` | B |
 /// | `NAME.txt` | T |
 /// | `NAME#TTAAAA.bin`, `NAME#TTAAAA` (CiderPress's) | by TT: 04 T, FA I, FC A, 06 B, FE R, any other S |
+/// | an AppleSingle file (`AppleSingle`, as cc65 writes a program), any name | by its ProDOS file type as TT; without one by its name as above, else B |
 ///
 /// Other files (`.nib`, `.woz`, hidden ones) are left out.  The name
-/// without its extension and type tag; the size is what DOS 3.3 would take
-/// for the file: its bytes (and the address and length B keeps, the length
-/// A and I keep; a `.bas` listing as tokenized) in sectors, and a
-/// track/sector list for every 122 of them.
+/// without its extension (`.as` too) and type tag, or an AppleSingle file's
+/// real name if it has one; the size is what DOS 3.3 would take for the
+/// file: its bytes (an AppleSingle file's data fork; and the address and
+/// length B keeps, the length A and I keep; a `.bas` listing as tokenized)
+/// in sectors, and a track/sector list for every 122 of them.  An
+/// AppleSingle file whose access can't be written is locked too.
 nonisolated enum ShellCatalog {
     struct Entry {
         let name: String
@@ -41,33 +44,48 @@ nonisolated enum ShellCatalog {
         if images.contains((file as NSString).pathExtension.lowercased()) {
             return Entry(name: file, type: "V", locked: !fm.isWritableFile(atPath: url.path), sectors: nil)
         }
-        let type: Character, name: String
+        var type: Character?, name = file
+        let ext = (file as NSString).pathExtension.lowercased()
         if let tag = file.firstMatch(of: tagPattern) {
             name = String(file[..<tag.range.lowerBound])
-            type = switch UInt8(tag.output.1, radix: 16) {
-            case 0x04: "T"
-            case 0xFA: "I"
-            case 0xFC: "A"
-            case 0x06: "B"
-            case 0xFE: "R"
-            default: "S"
-            }
-        } else {
-            let ext = (file as NSString).pathExtension.lowercased()
-            guard let t = types[ext] else { return nil }
+            type = UInt8(tag.output.1, radix: 16).map(Self.type)
+        } else if types[ext] != nil || ext == "as" {
             name = (file as NSString).deletingPathExtension
-            type = t
+            type = types[ext]
         }
-        let size = (try? fm.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
+        var locked = !fm.isWritableFile(atPath: url.path)
+        let size: Int
+        let single = AppleSingle(contentsOf: url)
+        if let single {
+            name = single.name ?? name
+            type = single.fileType.map(Self.type) ?? type ?? "B"
+            locked = locked || single.isLocked
+            size = single.data.count
+        } else {
+            size = (try? fm.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
+        }
+        guard let type else { return nil }
         let length: Int = switch type {
-        case "A": bytes(ofProgram: url, size: size) + 2
+        case "A": (single == nil ? bytes(ofProgram: url, size: size) : size) + 2
         case "I": size + 2
         case "B": size + 4
         default: size
         }
         let data = (length + 255) / 256
-        return Entry(name: name, type: type, locked: !fm.isWritableFile(atPath: url.path),
-                     sectors: data + max(1, (data + 121) / 122))
+        return Entry(name: name, type: type, locked: locked, sectors: data + max(1, (data + 121) / 122))
+    }
+
+    /// The letter CATALOG shows for a ProDOS file type (DOS 3.3's types as
+    /// ProDOS's, CiderPress's mapping): 04 T, FA I, FC A, 06 B, FE R, any other S.
+    private static func type(_ prodos: UInt8) -> Character {
+        switch prodos {
+        case 0x04: "T"
+        case 0xFA: "I"
+        case 0xFC: "A"
+        case 0x06: "B"
+        case 0xFE: "R"
+        default: "S"
+        }
     }
 
     /// The types files with these extensions get.

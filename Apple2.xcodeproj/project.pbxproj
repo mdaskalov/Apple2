@@ -9,9 +9,10 @@
 /* Begin PBXBuildFile section */
 		C40DC10D30A9F2CC00B1C856 /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C40DC10C30A9F2CC00B1C856 /* Apple2Kit */; };
 		C413A78230ACB667002799AF /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C413A78130ACB667002799AF /* Apple2Kit */; };
-		C427E1CD30C4305B00BFE79F /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C427E1CC30C4305B00BFE79F /* Apple2Kit */; };
-		C427E1CF30C4306300BFE79F /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C427E1CE30C4306300BFE79F /* Apple2Kit */; };
 		C455C24D30BDAFE700B05AD9 /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C455C24C30BDAFE700B05AD9 /* Apple2Kit */; };
+		C4BAF4D330C8576000B6233D /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C4BAF4D230C8576000B6233D /* Apple2Kit */; };
+		C4BAF5AB30C8B4D800B6233D /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C4BAF5AA30C8B4D800B6233D /* Apple2Kit */; };
+		C4BAF5AD30C8B4DD00B6233D /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C4BAF5AC30C8B4DD00B6233D /* Apple2Kit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -86,6 +87,7 @@
 			isa = PBXFrameworksBuildPhase;
 			files = (
 				C455C24D30BDAFE700B05AD9 /* Apple2Kit in Frameworks */,
+				C4BAF4D330C8576000B6233D /* Apple2Kit in Frameworks */,
 				C40DC10D30A9F2CC00B1C856 /* Apple2Kit in Frameworks */,
 				C413A78230ACB667002799AF /* Apple2Kit in Frameworks */,
 			);
@@ -93,13 +95,13 @@
 		C4F0000130B0000000000005 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
-				C427E1CF30C4306300BFE79F /* Apple2Kit in Frameworks */,
+				C4BAF5AD30C8B4DD00B6233D /* Apple2Kit in Frameworks */,
 			);
 		};
 		C4F0000130B0000000000105 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
-				C427E1CD30C4305B00BFE79F /* Apple2Kit in Frameworks */,
+				C4BAF5AB30C8B4D800B6233D /* Apple2Kit in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -158,6 +160,7 @@
 				C40DC10C30A9F2CC00B1C856 /* Apple2Kit */,
 				C413A78130ACB667002799AF /* Apple2Kit */,
 				C455C24C30BDAFE700B05AD9 /* Apple2Kit */,
+				C4BAF4D230C8576000B6233D /* Apple2Kit */,
 			);
 			productName = Apple2;
 			productReference = C4259F8F309DB6A90088957C /* Apple2.app */;
@@ -179,7 +182,7 @@
 			);
 			name = Apple2TV;
 			packageProductDependencies = (
-				C427E1CE30C4306300BFE79F /* Apple2Kit */,
+				C4BAF5AC30C8B4DD00B6233D /* Apple2Kit */,
 			);
 			productName = Apple2TV;
 			productReference = C4F0000130B0000000000002 /* Apple2TV.app */;
@@ -202,7 +205,7 @@
 			);
 			name = Apple2Touch;
 			packageProductDependencies = (
-				C427E1CC30C4305B00BFE79F /* Apple2Kit */,
+				C4BAF5AA30C8B4D800B6233D /* Apple2Kit */,
 			);
 			productName = Apple2Touch;
 			productReference = C4F0000130B0000000000101 /* Apple2Touch.app */;
@@ -233,7 +236,7 @@
 			mainGroup = C4259F86309DB6A90088957C;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				C427E1CB30C4304F00BFE79F /* XCRemoteSwiftPackageReference "Apple2Kit" */,
+				C4BAF5A930C8B4C600B6233D /* XCRemoteSwiftPackageReference "Apple2Kit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C4259F90309DB6A90088957C /* Products */;
@@ -664,12 +667,12 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		C427E1CB30C4304F00BFE79F /* XCRemoteSwiftPackageReference "Apple2Kit" */ = {
+		C4BAF5A930C8B4C600B6233D /* XCRemoteSwiftPackageReference "Apple2Kit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/mdaskalov/Apple2Kit.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.14.0;
+				minimumVersion = 1.15.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -683,18 +686,22 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = Apple2Kit;
 		};
-		C427E1CC30C4305B00BFE79F /* Apple2Kit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C427E1CB30C4304F00BFE79F /* XCRemoteSwiftPackageReference "Apple2Kit" */;
-			productName = Apple2Kit;
-		};
-		C427E1CE30C4306300BFE79F /* Apple2Kit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C427E1CB30C4304F00BFE79F /* XCRemoteSwiftPackageReference "Apple2Kit" */;
-			productName = Apple2Kit;
-		};
 		C455C24C30BDAFE700B05AD9 /* Apple2Kit */ = {
 			isa = XCSwiftPackageProductDependency;
+			productName = Apple2Kit;
+		};
+		C4BAF4D230C8576000B6233D /* Apple2Kit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Apple2Kit;
+		};
+		C4BAF5AA30C8B4D800B6233D /* Apple2Kit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C4BAF5A930C8B4C600B6233D /* XCRemoteSwiftPackageReference "Apple2Kit" */;
+			productName = Apple2Kit;
+		};
+		C4BAF5AC30C8B4DD00B6233D /* Apple2Kit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C4BAF5A930C8B4C600B6233D /* XCRemoteSwiftPackageReference "Apple2Kit" */;
 			productName = Apple2Kit;
 		};
 /* End XCSwiftPackageProductDependency section */

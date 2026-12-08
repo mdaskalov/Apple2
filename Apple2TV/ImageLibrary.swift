@@ -204,11 +204,13 @@ final class ImageLibrary {
     }
 
     /// Loads the binary `file` into `apple`'s memory, at the address in its
-    /// name (`NAME#TTXXXX`) or $0800; `run`: and runs it.
+    /// name (`NAME#TTXXXX`) or $0800 – an AppleSingle file's data fork at its
+    /// aux type (`Apple2.binary(_:named:)`); `run`: and runs it.
     func load(_ file: File, into apple: Apple2, run: Bool) {
         do {
             let data = try Data(contentsOf: Self.url(for: file.name))
-            apple.load([UInt8](data), at: Apple2.loadAddress(in: file.name) ?? 0x0800, run: run)
+            let binary = Apple2.binary([UInt8](data), named: file.name)
+            apple.load(binary.bytes, at: binary.address ?? 0x0800, run: run)
         } catch {
             show(error.localizedDescription)
             refresh()

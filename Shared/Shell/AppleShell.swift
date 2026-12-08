@@ -19,8 +19,11 @@ import Observation
 ///   `SAVE name` the program as text (`name.bas` without an extension);
 ///   `BLOAD name[,A$addr]` a binary, `BRUN` and runs it (back at ] when it
 ///   returns), the address from the name's `#TTXXXX` (any type) when there is no `,A`.
-///   The name as typed, else with `.bas`/`.bin`, else with a CiderPress
-///   `#06XXXX` in it (`brun bolo` runs `BOLO#061100.bin`): `file(named:extension:)`;
+///   The name as typed, else with `.bas`/`.bin`/`.as`, else with a CiderPress
+///   `#06XXXX` in it (`brun bolo` runs `BOLO#061100.bin`), else an AppleSingle
+///   file's real name: `file(named:extension:)`.  An AppleSingle file (as cc65
+///   writes a program: `cl65 -t apple2enh hello.c`) is read for its data fork,
+///   at its aux type when there is no `,A`;
 /// - `BSAVE name,A addr,L length` (each `$hex` or decimal, as DOS 3.3 has
 ///   them): main memory to `name#06XXXX.bin`, in place of `name`'s binary there;
 /// - `mount image`: a DOS 3.3 or ProDOS disk's files copied out to
@@ -408,7 +411,8 @@ final class AppleShell {
         guard let url = file(named: name, extension: program ? "bas" : "bin"),
               let data = try? Data(contentsOf: url)
         else { return say("\(command.lowercased()): can't read \(name)\n") }
-        let bytes = [UInt8](data)
+        let binary = Apple2.binary([UInt8](data), named: url.lastPathComponent)     // an AppleSingle file's data fork
+        let bytes = binary.bytes
         if program {
             let isText = !bytes.contains(0)        // a tokenized program ends each line in one
             let capitals = !(apple.model.isIIe && !apple.capsLock)
@@ -418,7 +422,7 @@ final class AppleShell {
                           run: command == "RUN")
             return
         }
-        let address = typed.flatMap(Self.address) ?? Apple2.loadAddress(in: url.lastPathComponent) ?? 0x0800
+        let address = typed.flatMap(Self.address) ?? binary.address ?? 0x0800
         apple.load(bytes, at: address, run: false)
         // A and L where DOS 3.3's BLOAD leaves them ($AA72, $AA60), also with
         // no DOS in; with ProDOS in BASIC.SYSTEM's VADDR ($BE58) and VLNTH ($BE5F)
@@ -497,27 +501,30 @@ final class AppleShell {
     }
 
     /// The file `name` stands for: `name` as typed (`myprog.txt`), else with
-    /// the default extension (`myprog` → `myprog.bas`, `bolo` → `bolo.bin`),
-    /// else one whose name is that with a CiderPress type tag before the
-    /// extension or in place of it (`bolo` and `bolo.bin` → `BOLO#061100.bin`
-    /// or `BOLO#061100`); in any case.
+    /// the default extension or `.as` (`myprog` → `myprog.bas`, `bolo` →
+    /// `bolo.bin`, `hello` → `hello.as`), else one whose name is that with a
+    /// CiderPress type tag before the extension or in place of it (`bolo` and
+    /// `bolo.bin` → `BOLO#061100.bin` or `BOLO#061100`), else an AppleSingle
+    /// file with that real name, as `ls` lists it (`AppleSingle`); in any case.
     private func file(named name: String, extension ext: String) -> URL? {
         let fm = FileManager.default
         let typed = resolve(name)
-        for candidate in [typed, typed + "." + ext] {
+        for candidate in [typed, typed + "." + ext, typed + ".as"] {
             if let path = Self.existing(candidate), !fm.isDirectory(Self.url(path)) { return Self.url(path) }
         }
         guard let folder = Self.existing((typed as NSString).deletingLastPathComponent) else { return nil }
         let wanted = (typed as NSString).lastPathComponent.lowercased()
         let names = (try? fm.contentsOfDirectory(atPath: Self.url(folder).path)) ?? []
-        return names.sorted().lazy
-            .filter { file in
-                let untagged = file.replacing(#/#[0-9A-Fa-f]{6}/#, with: "", maxReplacements: 1).lowercased()
-                return untagged != file.lowercased()
-                    && [untagged, "\(untagged).\(ext)"].contains { $0 == wanted || $0 == "\(wanted).\(ext)" }
-            }
-            .map { Self.url(folder).appending(path: $0) }
-            .first { !fm.isDirectory($0) }
+        let files = names.sorted().map { Self.url(folder).appending(path: $0) }.filter { !fm.isDirectory($0) }
+        return files.first { url in
+            let file = url.lastPathComponent
+            let untagged = file.replacing(#/#[0-9A-Fa-f]{6}/#, with: "", maxReplacements: 1).lowercased()
+            return untagged != file.lowercased()
+                && [untagged, "\(untagged).\(ext)"].contains { $0 == wanted || $0 == "\(wanted).\(ext)" }
+        } ?? files.first { url in
+            guard let real = AppleSingle(contentsOf: url)?.name?.lowercased() else { return false }
+            return real == wanted || "\(real).\(ext)" == wanted
+        }
     }
 
     /// `A$2000` (hex) or `A8192` (decimal), as DOS 3.3 takes them.
