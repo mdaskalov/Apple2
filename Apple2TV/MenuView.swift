@@ -223,7 +223,7 @@ struct SoundView: View {
 }
 
 /// The keyboard, as the Mac's Machine ▸ Keyboard has it, and what the
-/// remote has no keys for: a line to type, Esc.
+/// remote has no keys for: a line to type, Esc, Ctrl-K and Ctrl-J.
 struct KeyboardView: View {
     @Bindable var model: Apple2
     let close: () -> Void
@@ -237,6 +237,10 @@ struct KeyboardView: View {
                 }
                 .menuHelp("Opens the keyboard; the line is typed with Return at the end.")
                 Button("Esc", systemImage: "escape") { model.press(0x1B); close() }
+                Button("Ctrl-K", systemImage: "keyboard") { model.press(0x0B); close() }
+                    .menuHelp("Many games' key to play with the keyboard.")
+                Button("Ctrl-J", systemImage: "gamecontroller") { model.press(0x0A); close() }
+                    .menuHelp("Many games' key to play with the joystick.")
                 Toggle("Caps Lock", systemImage: "capslock", isOn: $model.savedCapsLock)
                     .disabled(!model.model.isIIe)
                 Toggle("Shell at ] Prompt", systemImage: "terminal", isOn: Bindable(AppleShell.shared).isOn)
