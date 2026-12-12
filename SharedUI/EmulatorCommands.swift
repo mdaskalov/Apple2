@@ -1,7 +1,8 @@
 import Apple2Kit
 import SwiftUI
 
-/// The menus: the drives (the toolbar's menus), the hard disks and binaries
+/// The menus: the drives (the toolbar's menus) and the hard disks, each only
+/// with its controller plugged in, and binaries
 /// in File, the clipboard in Edit, the display and zoom in View, and a Machine menu (the Mac's menu bar, the iPad's ⌘ menu).
 /// `volume` goes in Machine ▸ Sound: each app has its own.
 struct EmulatorCommands<Volume: View>: Commands {
@@ -12,11 +13,15 @@ struct EmulatorCommands<Volume: View>: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            ForEach(0 ..< 2, id: \.self) { drive in
-                Menu("Drive \(drive + 1)") { DriveMenuItems(apple: model, drive: drive, shortcuts: true) }
+            if model.diskII {
+                ForEach(0 ..< 2, id: \.self) { drive in
+                    Menu("Drive \(drive + 1)") { DriveMenuItems(apple: model, drive: drive, shortcuts: true) }
+                }
             }
-            ForEach(0 ..< model.hardDisks.count, id: \.self) { drive in
-                Menu("Hard Disk \(drive + 1)") { HardDiskMenuItems(apple: model, drive: drive) }
+            if model.hardDisk {
+                ForEach(0 ..< model.hardDisks.count, id: \.self) { drive in
+                    Menu("Hard Disk \(drive + 1)") { HardDiskMenuItems(apple: model, drive: drive) }
+                }
             }
             Divider()
             Button("Load Binary…") { model.chooseBinary(run: false) }

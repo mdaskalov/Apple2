@@ -18,7 +18,8 @@ struct VolumeSlider: View {
     }
 }
 
-/// A drive's menu (the toolbar's): `DriveMenuItems` under the drive's icon.
+/// A drive's menu (the toolbar's): `DriveMenuItems` under the drive's icon;
+/// the toolbar has it only with the Disk II card in.
 struct DriveMenu: View {
     let apple: Apple2
     let drive: Int
@@ -31,14 +32,13 @@ struct DriveMenu: View {
                 .font(.system(size: 17))
         }
         .menuIndicator(.hidden)
-        .disabled(!apple.diskII)
         .help("Drive \(drive + 1): \(apple.drives[drive].name ?? "empty")")
     }
 }
 
 /// What a drive's menu holds: open (and boot), a blank disk, eject, the
-/// write protection, send and save the image; all greyed out without the
-/// Disk II card (the menu bar's `Menu` ignores `.disabled`).  `shortcuts`: with the menu
+/// write protection, send and save the image; shown only with the Disk II
+/// card in.  `shortcuts`: with the menu
 /// bar's keys (File ▸ Drive 1 / Drive 2), ⌘O to boot, ⌥⌘O for drive 2.
 struct DriveMenuItems: View {
     let apple: Apple2
@@ -61,14 +61,12 @@ struct DriveMenuItems: View {
             Button("Send Image to tvOS") { apple.sendDiskToTV(drive: drive) }.disabled(!apple.hasDisk(drive))
             Button("Save Image As…") { apple.saveDisk(drive: drive) }.disabled(!apple.hasDisk(drive))
         }
-        .disabled(!apple.diskII)
     }
 }
 
 /// What a hard disk drive's menu holds (File ▸ Hard Disk 1, 2): attach an
 /// image (and boot it, drive 1), a new blank one, detach, the write
-/// protection, save a copy.  With the controller unplugged, all greyed out
-/// and no new blank image.
+/// protection, save a copy; shown only with the controller plugged in.
 struct HardDiskMenuItems: View {
     let apple: Apple2
     let drive: Int
@@ -80,11 +78,9 @@ struct HardDiskMenuItems: View {
                 Button("Attach and Boot…") { apple.chooseHardDisk(drive: 0, boot: true) }
             }
             Button("Attach Image…") { apple.chooseHardDisk(drive: drive, boot: false) }
-            if apple.hardDisk {
-                Menu("New Blank Image") {
-                    ForEach(HardDiskImage.blankSizes, id: \.blocks) { size in
-                        Button("\(size.name)…") { apple.newHardDisk(drive: drive, blocks: size.blocks) }
-                    }
+            Menu("New Blank Image") {
+                ForEach(HardDiskImage.blankSizes, id: \.blocks) { size in
+                    Button("\(size.name)…") { apple.newHardDisk(drive: drive, blocks: size.blocks) }
                 }
             }
             Button("Detach") { apple.detachHardDisk(drive: drive) }.disabled(disk.name == nil)
@@ -93,7 +89,6 @@ struct HardDiskMenuItems: View {
             Divider()
             Button("Save Image As…") { apple.saveHardDisk(drive: drive) }.disabled(disk.name == nil)
         }
-        .disabled(!apple.hardDisk)
     }
 }
 
@@ -122,7 +117,7 @@ struct PeripheralsMenuItems: View {
     }
 }
 
-/// A slot's card, to pick (`PeripheralsMenuItems`, the Apple TV's menu):
+/// A slot's card, to pick (`PeripheralsMenuItems`):
 /// "Slot 4  ·  Mouse Card", or a host's card there, fixed.
 struct SlotPicker: View {
     let apple: Apple2
@@ -135,9 +130,8 @@ struct SlotPicker: View {
         } else {
             Picker(title, selection: apple.savedCard(inSlot: slot.slot)) {
                 Text("Empty").tag(CardKind?.none)
-                ForEach(CardKind.allCases) { kind in
+                ForEach(slot.choices) { kind in
                     Text(kind.name).tag(CardKind?.some(kind))
-                        .disabled(!slot.choices.contains(kind))
                 }
             }
         }

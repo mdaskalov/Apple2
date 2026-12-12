@@ -24,7 +24,7 @@ struct ContentView: View {
             .overlay(alignment: .bottomLeading) { DriveLights(model: model) }
             .overlay(alignment: .bottomTrailing) {
                 if hint {
-                    Text("Back button:\nthe menu")
+                    Text("Back button:\nSettings")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.trailing)
@@ -35,16 +35,12 @@ struct ContentView: View {
             .background(MenuButton(action: openMenu))
             .onExitCommand(perform: openMenu)
             .fullScreenCover(isPresented: $menu) {
-                // a panel on the right, the Apple's screen still showing beside it
-                HStack {
-                    Spacer(minLength: 0)
-                    MenuView(model: model, library: library, style: $style) { menu = false }
-                        .padding(.horizontal, 30)
-                        .padding(.vertical, 20)
-                        .frame(width: 800)
-                        .glassPanel()
-                }
-                .presentationBackground(.clear)
+                // over the whole screen, the Apple's blurred behind it; a
+                // gray under the material: over the Apple's black it was black
+                MenuView(model: model, library: library, style: $style) { menu = false }
+                    .presentationBackground {
+                        Rectangle().fill(.gray.opacity(0.5)).overlay(.regularMaterial)
+                    }
             }
             .task {
                 try? await Task.sleep(for: .seconds(8))
@@ -87,20 +83,6 @@ struct ContentView: View {
     }
 }
 
-extension View {
-    /// In a rounded container of glass (Liquid Glass on tvOS 26, else a
-    /// material).
-    @ViewBuilder
-    func glassPanel() -> some View {
-        let shape = RoundedRectangle(cornerRadius: 40, style: .continuous)
-        if #available(tvOS 26, *) {
-            clipShape(shape).glassEffect(.regular, in: shape)
-        } else {
-            background(.regularMaterial, in: shape).clipShape(shape)
-        }
-    }
-}
-
 /// Beside the screen: a drive's light and track while it turns.
 struct DriveLights: View {
     let model: Apple2
@@ -122,7 +104,8 @@ struct DriveLights: View {
     }
 }
 
-/// Calls `action` when the remote's Back (Menu) button is pressed while the
+/// Calls `action` when the remote's Back (Menu) button (not a keyboard's esc:
+/// that is the Apple's ESC) is pressed while the
 /// Apple's screen has the focus, or a game controller's Menu button (a
 /// gamepad in use plays as the joystick only: its buttons don't come as
 /// presses).  Put it in the background of the screen.
@@ -137,14 +120,26 @@ struct MenuButton: UIViewRepresentable {
     func makeUIView(context: Context) -> ReaderView { ReaderView(action: action) }
     func updateUIView(_ view: ReaderView, context: Context) { view.action = action }
 
-    final class ReaderView: UIView {
+    final class ReaderView: UIView, UIGestureRecognizerDelegate {
         var action: () -> Void
         private var observer: NSObjectProtocol?
         private lazy var recognizer: UITapGestureRecognizer = {
             let recognizer = UITapGestureRecognizer(target: self, action: #selector(pressed))
             recognizer.allowedPressTypes = [NSNumber(value: UIPress.PressType.menu.rawValue)]
+            recognizer.delegate = self
             return recognizer
         }()
+
+        /// Not a keyboard's esc (it comes as Menu too): that's the Apple's ESC.
+        /// In the Simulator the Mac's esc key is the remote's Back, so it is
+        /// taken there.
+        func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive press: UIPress) -> Bool {
+            #if targetEnvironment(simulator)
+            true
+            #else
+            press.key == nil
+            #endif
+        }
 
         init(action: @escaping () -> Void) {
             self.action = action

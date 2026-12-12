@@ -18,12 +18,21 @@ final class ImageLibrary {
             case invalid(String)
         }
 
+        enum Kind: Hashable {
+            /// A floppy's (`DiskImage`).
+            case disk
+            /// A hard disk's (`HardDiskImage`).
+            case hardDisk
+            /// A binary, a text file, …
+            case other
+        }
+
         /// `Choplifter.dsk`: also its file's name.
         let name: String
+        let kind: Kind
         let condition: Condition
 
         var id: String { name }
-        var isDisk: Bool { ImageLibrary.isDisk(name) }
         var isUsable: Bool { condition == .ok }
 
         /// Why it can't be used.
@@ -42,15 +51,19 @@ final class ImageLibrary {
     /// Receiving (*Images* is open); nil: not.
     private(set) var receiving: ImageReceiver.State?
 
-    var disks: [File] { files.filter(\.isDisk) }
+    var disks: [File] { files.filter { $0.kind == .disk } }
+    var hardDisks: [File] { files.filter { $0.kind == .hardDisk } }
     /// What may be a binary: all but the disks and text files.
     var binaries: [File] {
-        files.filter { !$0.isDisk && URL(fileURLWithPath: $0.name).pathExtension.lowercased() != "txt" }
+        files.filter { $0.kind == .other && URL(fileURLWithPath: $0.name).pathExtension.lowercased() != "txt" }
     }
     var unusable: [File] { files.filter { !$0.isUsable } }
 
     static let defaultsKey = "ReceivedImages"
     nonisolated static let diskExtensions: Set = ["dsk", "do", "po", "nib", "woz"]
+    /// And a `.po` larger than a floppy's 140K.
+    nonisolated static let hardDiskExtensions: Set = ["hdv", "2mg"]
+    nonisolated static let floppySize = 143_360
     nonisolated static let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("Disks", isDirectory: true)
 
@@ -75,7 +88,10 @@ final class ImageLibrary {
     /// Looks at the files again: which are missing (deleted by tvOS) or
     /// can't be read.
     func refresh() {
-        files = names.map { File(name: $0, condition: condition(of: $0)) }
+        files = names.map { name in
+            let size = try? Self.url(for: name).resourceValues(forKeys: [.fileSizeKey]).fileSize
+            return File(name: name, kind: Self.kind(of: name, size: size), condition: condition(of: name))
+        }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
@@ -179,13 +195,20 @@ final class ImageLibrary {
     /// Throws why `data` can't be used: empty, a disk image that can't be read.
     nonisolated private static func check(_ data: Data, name: String) throws {
         guard !data.isEmpty else { throw Failure.empty }
-        if isDisk(name) { _ = try DiskImage(name: name, data: [UInt8](data)) }
+        switch kind(of: name, size: data.count) {
+        case .disk: _ = try DiskImage(name: name, data: [UInt8](data))
+        case .hardDisk: _ = try HardDiskImage(name: name, data: [UInt8](data))
+        case .other: break
+        }
     }
 
     nonisolated static func url(for name: String) -> URL { folder.appendingPathComponent(name) }
 
-    nonisolated static func isDisk(_ name: String) -> Bool {
-        diskExtensions.contains(URL(fileURLWithPath: name).pathExtension.lowercased())
+    /// By its extension; a `.po` by its size too (nil: not known, a floppy's).
+    nonisolated static func kind(of name: String, size: Int?) -> File.Kind {
+        let ext = URL(fileURLWithPath: name).pathExtension.lowercased()
+        if hardDiskExtensions.contains(ext) || ext == "po" && (size ?? 0) > floppySize { return .hardDisk }
+        return diskExtensions.contains(ext) ? .disk : .other
     }
 
     // MARK: reading and writing
@@ -201,6 +224,20 @@ final class ImageLibrary {
             return
         }
         apple.insert(url, drive: drive, boot: boot)
+    }
+
+    /// Attaches the hard disk image `file` to `drive` of `apple`,
+    /// write-protected; `boot`: and boots it.  With the protection off,
+    /// what is written goes into its file here.
+    func attach(_ file: File, into apple: Apple2, drive: Int, boot: Bool) {
+        let url = Self.url(for: file.name)
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            show("\(file.name) is missing.")
+            refresh()
+            return
+        }
+        apple.attachHardDisk(url, drive: drive, boot: boot)
+        apple.setHardDiskWriteProtected(true, drive: drive)
     }
 
     /// Loads the binary `file` into `apple`'s memory, at the address in its
@@ -223,6 +260,19 @@ final class ImageLibrary {
         guard let name = apple.drives[drive].name, let bytes = apple.diskFileData(drive: drive) else { return }
         do {
             let saved = try Self.store(Data(bytes), as: Self.savedName(for: name))
+            add(saved)
+            show("Saved \(saved).")
+        } catch {
+            show(error.localizedDescription)
+        }
+    }
+
+    /// Saves a copy of hard disk `drive`'s image, with what was written to
+    /// it, beside the others: `NAME-saved.hdv`.
+    func saveHardDisk(of apple: Apple2, drive: Int) {
+        guard let name = apple.hardDisks[drive].name, let data = apple.hardDiskFileData(drive: drive) else { return }
+        do {
+            let saved = try Self.store(data, as: Self.savedName(for: name))
             add(saved)
             show("Saved \(saved).")
         } catch {

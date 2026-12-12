@@ -59,7 +59,7 @@ private struct MachinePanel: View {
                     Toggle("Info", systemImage: "info.circle", isOn: $showsInfo)
                 }
                 Section {
-                    ForEach(0 ..< model.drives.count, id: \.self) { drive in
+                    ForEach(model.diskII ? 0 ..< model.drives.count : 0 ..< 0, id: \.self) { drive in
                         NavigationLink {
                             DrivePage(apple: model, drive: drive, close: close)
                         } label: {
@@ -68,10 +68,9 @@ private struct MachinePanel: View {
                             } label: {
                                 Label("Drive \(drive + 1)", systemImage: "\(drive + 1).circle.fill")
                             }
-                        }   
-                        .disabled(!model.diskII)
+                        }
                     }
-                    ForEach(0 ..< model.hardDisks.count, id: \.self) { drive in
+                    ForEach(model.hardDisk ? 0 ..< model.hardDisks.count : 0 ..< 0, id: \.self) { drive in
                         NavigationLink {
                             HardDiskPage(apple: model, drive: drive, close: close)
                         } label: {
@@ -81,7 +80,6 @@ private struct MachinePanel: View {
                                 Label("Hard Disk \(drive + 1)", systemImage: "internaldrive")
                             }
                         }
-                        .disabled(!model.hardDisk)
                     }
                 }
                 Section {
@@ -182,9 +180,8 @@ private struct PeripheralsPage: View {
                     } else {
                         Picker(title, selection: apple.savedCard(inSlot: slot.slot)) {
                             Text("Empty").tag(CardKind?.none)
-                            ForEach(CardKind.allCases) { kind in
+                            ForEach(slot.choices) { kind in
                                 Text(kind.name).tag(CardKind?.some(kind))
-                                    .disabled(!slot.choices.contains(kind))
                             }
                         }
                         .pickerStyle(.navigationLink)

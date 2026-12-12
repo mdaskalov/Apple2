@@ -91,8 +91,10 @@ struct ContentView: View {
     private var toolbar: some ToolbarContent {
         ToolbarItem {
             ControlGroup {
-                DriveMenu(apple: apple, drive: 0)
-                DriveMenu(apple: apple, drive: 1)
+                if apple.diskII {
+                    DriveMenu(apple: apple, drive: 0)
+                    DriveMenu(apple: apple, drive: 1)
+                }
                 Button("Restart", systemImage: "power", action: apple.restart)
                     .help("Power off and on: boot drive 1 (⌘R)")
                 Button(apple.paused ? "Resume" : "Pause", systemImage: apple.paused ? "play.fill" : "pause.fill",

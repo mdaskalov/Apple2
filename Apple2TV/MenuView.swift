@@ -6,121 +6,244 @@ import SwiftUI
 /// the machine, the display, text to type (the remote has no keys),
 /// binaries.  The machine is paused while it is up.  An action that goes on
 /// with the Apple closes the menu (`close`).
+///
+/// Laid out as the Settings app: the Apple logo and the machine on the
+/// left, under it what the focused row does; the rows on the right (1/φ²
+/// of the screen); a page opens in their place (`MenuNavigation`), Back
+/// goes back, and on the first page closes the menu.
 struct MenuView: View {
     @Bindable var model: Apple2
     let library: ImageLibrary
     @Binding var style: Screen.Style
     let close: () -> Void
-    @State private var text = ""
+    @State private var navigation = MenuNavigation()
+    @Namespace private var scope
+    @Environment(\.resetFocus) private var resetFocus
+
+    /// The golden ratio.
+    private static let phi = (1 + 5.0.squareRoot()) / 2
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section("Disks") {
-                    ForEach(0 ..< 2, id: \.self) { drive in
-                        NavigationLink {
-                            DriveView(model: model, library: library, drive: drive, close: close)
-                        } label: {
-                            LabeledContent("Drive \(drive + 1)", value: model.drives[drive].name ?? "empty")
-                        }
-                        .disabled(!model.diskII)
-                    }
-                    NavigationLink {
-                        ImagesView(library: library)
-                    } label: {
-                        Label("Images…", systemImage: "square.and.arrow.down.on.square")
-                    }
-                }
-                Section("Machine") {
-                    Button("Restart", systemImage: "power") { model.restart(); close() }
-                    Button("Reset (Ctrl-RESET)", systemImage: "arrow.counterclockwise") { model.reset(); close() }
-                    Button("Start BASIC", systemImage: "chevron.right.square") { model.startBASIC(); close() }
-                }
-                Section("Keyboard") {
-                    Button("Esc", systemImage: "escape") { model.press(0x1B); close() }
-                    Toggle("Caps Lock", isOn: $model.savedCapsLock)
-                        .disabled(!model.model.isIIe)
-                    Toggle("Shell at ] Prompt", isOn: Bindable(AppleShell.shared).isOn)
-                    TextField("Type a line", text: $text)
-                        .autocorrectionDisabled()
-                        .onSubmit {
-                            guard !text.isEmpty else { return }
-                            model.type(text + "\n")
-                            text = ""
-                            close()
-                        }
-                }
-                Section("Settings") {
-                    Picker("Display", selection: $style) {
-                        ForEach(Screen.Style.allCases) { Text($0.menuName).tag($0) }
-                    }
-                    Picker("Model", selection: $model.savedModel) {
-                        ForEach(Apple2.Model.allCases) { Text($0.rawValue).tag($0) }
-                    }
-                    Toggle("Fast Disk", isOn: $model.fastDisk)
-                    Toggle("Sound", isOn: $model.sound)
-                    Toggle("System Bell", isOn: $model.savedSystemBell)
-                        .disabled(!model.sound)
-                    Picker("Volume", selection: $model.savedVolume) {
-                        ForEach([0.25, 0.5, 0.75, 1.0], id: \.self) { Text("\(Int($0 * 100))%").tag($0) }
-                    }
-                    .disabled(!model.sound)
-                    Toggle("Joystick", isOn: $model.savedJoystick)
-                }
-                Section("Peripherals") {
-                    // the language card (the //e's is built in), the //e's 80-column
-                    // card, then a card for each slot
-                    Toggle("Slot 0  ·  Language Card", isOn: $model.savedLanguageCard)
-                        .disabled(!model.languageCardRemovable)
-                    Toggle("Aux Slot  ·  Extended 80-Column Card", isOn: $model.savedAuxCard)
-                        .disabled(!model.model.isIIe)
-                    ForEach(model.slots) { slot in
-                        let title = "Slot \(slot.slot)"
-                        if let host = slot.hostCard {
-                            LabeledContent(title, value: host)
+        GeometryReader { geometry in
+            let width = geometry.size.width - (geometry.size.width / Self.phi)
+            ZStack(alignment: .leading) {
+                // centred on the whole screen, not below the title
+                badge
+                    .frame(width: geometry.size.width - width)
+                VStack(spacing: 30) {
+                    // centred on the whole screen, as the Settings app has it
+                    Text(navigation.pages.last?.title ?? "Settings")
+                        .font(.title2.bold())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Group {
+                        if let page = navigation.pages.last {
+                            page.content
                         } else {
-                            Picker(title, selection: model.savedCard(inSlot: slot.slot)) {
-                                Text("Empty").tag(CardKind?.none)
-                                ForEach(CardKind.allCases) { kind in
-                                    Text(kind.name).tag(CardKind?.some(kind))
-                                        .disabled(!slot.choices.contains(kind))
-                                }
-                            }
+                            mainPage
                         }
                     }
-                    // in no slot: under the ROM
-                    Toggle("No-Slot Clock", isOn: $model.savedNoSlotClock)
+                    .id(navigation.pages.last?.id)
+                    .padding(.trailing, 80)
+                    .frame(width: width)
+                    .focusScope(scope)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
                 }
-                Section("Memory and CPU") {
-                    NavigationLink("Load Binary…") { binaries(run: false) }
-                    NavigationLink("Run Binary…") { binaries(run: true) }
-                    // the machine is paused while the menu is up
-                    if model.paused {
-                        Button("Step Instruction", systemImage: "forward.frame", action: model.step)
-                        Text(model.registers).monospaced().foregroundStyle(.secondary)
-                    }
-                }
+                .padding(.top, 60)
+                .frame(maxHeight: .infinity, alignment: .top)
             }
-            .navigationTitle("Apple2")
-            .libraryStatus(library)
-            .onAppear { library.refresh() }
         }
+        .ignoresSafeArea()
+        .environment(navigation)
+        .environment(\.menuScope, scope)
+        .onExitCommand {
+            if navigation.pages.isEmpty { close() } else { navigation.pop() }
+        }
+        .onChange(of: navigation.pages.count) {
+            // once the page is in: its row asked for, or the first
+            Task { resetFocus(in: scope) }
+        }
+        .onAppear { library.refresh() }
     }
 
-    /// The binaries received, to load into memory; `run`: and run.
-    private func binaries(run: Bool) -> some View {
+    /// The Apple logo and the machine, faint, in the middle; below them
+    /// what the focused row does (it doesn't move them).
+    private var badge: some View {
+        VStack(spacing: 50) {
+            Image(systemName: "apple.logo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 340, height: 340)
+            Text(model.model.rawValue)
+                .font(.system(size: 68, weight: .semibold))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.5)
+        }
+        .opacity(0.3)
+        .overlay(alignment: .bottom) {
+            Text(navigation.help ?? "")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(4)
+                .fixedSize(horizontal: false, vertical: true)
+                .alignmentGuide(.bottom) { $0[.top] - 50 }
+        }
+        .padding(.horizontal, 80)
+    }
+
+    private var mainPage: some View {
         List {
-            Section {
-                ImageRows(library: library, files: library.binaries,
-                          empty: "No binaries yet: send them while Images… is open.") { file in
-                    library.load(file, into: model, run: run)
-                    close()
+            MenuSection(heading: "Disks") {
+                ForEach(model.diskII ? 0 ..< 2 : 0 ..< 0, id: \.self) { drive in
+                    MenuLink(title: "Drive \(drive + 1)", systemImage: "\(drive + 1).circle.fill",
+                             value: model.drives[drive].name ?? "empty") {
+                        DriveView(model: model, library: library, drive: drive, close: close)
+                    }
+                    .menuHelp("The disk in drive \(drive + 1): eject it, save it, or put in another.")
                 }
-            } footer: {
-                if !library.binaries.isEmpty { Text(ImageRows.removeHint) }
+                ForEach(model.hardDisk ? 0 ..< model.hardDisks.count : 0 ..< 0, id: \.self) { drive in
+                    MenuLink(title: "Hard Disk \(drive + 1)", systemImage: "internaldrive",
+                             value: model.hardDisks[drive].name ?? "empty") {
+                        HardDiskView(model: model, library: library, drive: drive, close: close)
+                    }
+                    .menuHelp("The image in the hard disk controller's drive \(drive + 1): "
+                        + "detach it, save it, or attach another.")
+                }
+                MenuLink(title: "Images…", systemImage: "square.and.arrow.down.on.square", pageTitle: "Images") {
+                    ImagesView(model: model, library: library, close: close)
+                }
+                .menuHelp("Receive disk images and binaries from the Mac, iPhone or iPad, "
+                    + "or remove those missing or invalid.")
+            }
+            // as the Mac's Machine menu has them
+            MenuSection(heading: "Machine") {
+                Button("Restart", systemImage: "power") { model.restart(); close() }
+                    .menuHelp("Power off and on: boots the disk in drive 1.")
+                Button("Reset (Ctrl-RESET)", systemImage: "arrow.counterclockwise") { model.reset(); close() }
+                    .menuHelp("The RESET key: the memory stays.")
+                Button("Start BASIC", systemImage: "chevron.right.square") { model.startBASIC(); close() }
+                    .menuHelp("Power off and on into BASIC, the disks left in the drives.")
+                MenuLink(title: "Sound", systemImage: "speaker.wave.2", value: model.sound ? "On" : "Off") {
+                    SoundView(model: model)
+                }
+                MenuLink(title: "Keyboard", systemImage: "keyboard") {
+                    KeyboardView(model: model, close: close)
+                }
+                .menuHelp("Type a line, Esc, Caps Lock, the shell at the ] prompt.")
+                Toggle("Joystick", systemImage: "arcade.stick", isOn: $model.savedJoystick)
+                MenuLink(title: "Peripherals", systemImage: "memorychip") {
+                    PeripheralsView(model: model)
+                }
+                .menuHelp("The cards in the slots, the language card, the No-Slot Clock, Fast Disk.")
+                ChoiceLink(title: "Model", systemImage: "cpu", selection: $model.savedModel, options: Apple2.Model.allCases) { $0.rawValue }
+            }
+            MenuSection(heading: "View") {
+                ChoiceLink(title: "Display", systemImage: "display", selection: $style, options: Screen.Style.allCases) { $0.menuName }
+            }
+            MenuSection(heading: "Memory and CPU") {
+                MenuLink(title: "Load Binary…", systemImage: "square.and.arrow.down", pageTitle: "Load Binary") {
+                    binaries(run: false)
+                }
+                MenuLink(title: "Run Binary…", systemImage: "play", pageTitle: "Run Binary") { binaries(run: true) }
             }
         }
-        .navigationTitle(run ? "Run Binary" : "Load Binary")
+        .libraryStatus(library)
+    }
+
+/// The binaries received, to load into memory; `run`: and run.
+    private func binaries(run: Bool) -> some View {
+        List {
+            ImageSection(library: library, files: library.binaries,
+                         empty: "No binaries yet: send them while Images… is open.") { file in
+                library.load(file, into: model, run: run)
+                close()
+            }
+        }
+    }
+}
+
+/// Peripherals, as the Mac's Machine ▸ Peripherals has them: the language
+/// card in slot 0 (the //e's is built in), slots 1-7 (each a page to pick
+/// its card from), the //e's extended 80-column card, the No-Slot Clock,
+/// Fast Disk.
+struct PeripheralsView: View {
+    @Bindable var model: Apple2
+
+    var body: some View {
+        List {
+            Section {
+                Toggle("Slot 0 · Language Card", systemImage: "0.square", isOn: $model.savedLanguageCard)
+                    .disabled(!model.languageCardRemovable)
+                    .menuRows()
+            }
+            MenuSection(heading: "Slots") {
+                ForEach(model.slots) { slot in
+                    let title = "Slot \(slot.slot)"
+                    if let host = slot.hostCard {
+                        MenuInfo { LabeledContent { Text(host) } label: { Label(title, systemImage: "\(slot.slot).square") } }
+                    } else {
+                        ChoiceLink(title: title, systemImage: "\(slot.slot).square", selection: model.savedCard(inSlot: slot.slot),
+                                   options: [nil] + slot.choices.map { $0 }) { $0?.name ?? "Empty" }
+                    }
+                }
+            }
+            Section {
+                Toggle("Aux · Extended 80-Column Card", systemImage: "rectangle.split.2x1", isOn: $model.savedAuxCard)
+                    .disabled(!model.model.isIIe)
+                // in no slot: under the ROM
+                Toggle("No-Slot Clock", systemImage: "clock", isOn: $model.savedNoSlotClock)
+                Toggle("Fast Disk", systemImage: "hare", isOn: $model.fastDisk)
+                    .menuHelp("Run as fast as it goes while a disk drive's motor is on.")
+            }
+            .menuRows()
+        }
+    }
+}
+
+/// Sound, as the Mac's Machine ▸ Sound has it.
+struct SoundView: View {
+    @Bindable var model: Apple2
+
+    var body: some View {
+        List {
+            Section {
+                Toggle("Sound", systemImage: "speaker.wave.2", isOn: $model.sound)
+                Toggle("System Bell", systemImage: "bell", isOn: $model.savedSystemBell)
+                    .disabled(!model.sound)
+                ChoiceLink(title: "Volume", systemImage: "speaker.plus", selection: $model.savedVolume, options: [0.25, 0.5, 0.75, 1.0]) {
+                    "\(Int($0 * 100))%"
+                }
+                .disabled(!model.sound)
+            }
+            .menuRows()
+        }
+    }
+}
+
+/// The keyboard, as the Mac's Machine ▸ Keyboard has it, and what the
+/// remote has no keys for: a line to type, Esc.
+struct KeyboardView: View {
+    @Bindable var model: Apple2
+    let close: () -> Void
+
+    var body: some View {
+        List {
+            Section {
+                TypeLineButton { line in
+                    close()
+                    model.type(line + "\n")
+                }
+                .menuHelp("Opens the keyboard; the line is typed with Return at the end.")
+                Button("Esc", systemImage: "escape") { model.press(0x1B); close() }
+                Toggle("Caps Lock", systemImage: "capslock", isOn: $model.savedCapsLock)
+                    .disabled(!model.model.isIIe)
+                Toggle("Shell at ] Prompt", systemImage: "terminal", isOn: Bindable(AppleShell.shared).isOn)
+                    .menuHelp("ls, cd, pwd, LOAD, RUN, SAVE, BLOAD, BRUN, mount and umount at Applesoft's ] prompt.")
+            }
+            .menuRows()
+        }
     }
 }
 
@@ -135,11 +258,11 @@ struct DriveView: View {
     var body: some View {
         let status = model.drives[drive]
         List {
-            Section(status.name ?? "Empty") {
+            MenuSection(heading: status.name ?? "Empty") {
                 if status.name != nil {
                     Button("Eject", systemImage: "eject") { model.eject(drive: drive) }
                     // off: what is written goes into the image in the library
-                    Toggle("Write Protected", isOn: Binding { model.drives[drive].writeProtected }
+                    Toggle("Write Protected", systemImage: "lock", isOn: Binding { model.drives[drive].writeProtected }
                                set: { model.setWriteProtected($0, drive: drive) })
                         .disabled(status.locked)
                     Button(status.modified ? "Save Image (modified)" : "Save Image",
@@ -148,64 +271,132 @@ struct DriveView: View {
                     }
                 }
                 if drive == 0 {
-                    Toggle("Boot the Disk Put In", isOn: $boot)
+                    Toggle("Boot the Disk Put In", systemImage: "power", isOn: $boot)
                 }
             }
-            Section {
-                ImageRows(library: library, files: library.disks,
-                          empty: "No disk images yet. Choose Images… in the menu, then on the Mac, "
-                              + "iPhone or iPad choose Send Image to tvOS in a drive's menu.") { file in
-                    library.insert(file, into: model, drive: drive, boot: drive == 0 && boot)
-                    close()
-                }
-            } header: {
-                Text("Disk Images")
-            } footer: {
-                if !library.disks.isEmpty { Text(ImageRows.removeHint) }
+            ImageSection(heading: "Disk Images", library: library, files: library.disks,
+                         empty: "No disk images yet. Choose Images… in Settings, then on the Mac, "
+                             + "iPhone or iPad choose Send Image to tvOS in a drive's menu.") { file in
+                library.insert(file, into: model, drive: drive, boot: drive == 0 && boot)
+                close()
             }
         }
-        .navigationTitle("Drive \(drive + 1)")
         .libraryStatus(library)
     }
 }
 
-/// All the images, to remove those missing or invalid; while it is open,
-/// the Apple TV receives images (it shows up for *Send Image to tvOS* on
-/// the Mac, iPhone or iPad), and they turn up in the list.
-struct ImagesView: View {
+/// A hard disk drive: its image (detach, the write protection, save a
+/// copy), a new blank one, and the hard disk images received to attach.
+struct HardDiskView: View {
+    let model: Apple2
     let library: ImageLibrary
+    let drive: Int
+    let close: () -> Void
+    @AppStorage("BootAttached") private var boot = true
+
+    var body: some View {
+        let status = model.hardDisks[drive]
+        List {
+            MenuSection(heading: status.name ?? "None Attached") {
+                if status.name != nil {
+                    Button("Detach", systemImage: "eject") { model.detachHardDisk(drive: drive) }
+                    // off: what is written goes into the image in the library
+                    Toggle("Write Protected", systemImage: "lock", isOn: Binding { model.hardDisks[drive].writeProtected }
+                               set: { model.setHardDiskWriteProtected($0, drive: drive) })
+                        .disabled(status.locked)
+                    Button("Save Image", systemImage: "square.and.arrow.down") {
+                        library.saveHardDisk(of: model, drive: drive)
+                    }
+                }
+                MenuLink(title: "New Blank Image", systemImage: "plus") {
+                    BlankHardDiskPage(model: model, drive: drive)
+                }
+                .menuHelp("An unformatted image, kept in memory until saved: format it with the ProDOS Filer.")
+                if drive == 0 {
+                    Toggle("Boot the Image Attached", systemImage: "power", isOn: $boot)
+                }
+            }
+            ImageSection(heading: "Hard Disk Images", library: library, files: library.hardDisks,
+                         empty: "No hard disk images (.hdv, .2mg, .po) yet: send them while Images… is open.") { file in
+                library.attach(file, into: model, drive: drive, boot: drive == 0 && boot)
+                close()
+            }
+        }
+        .libraryStatus(library)
+    }
+}
+
+/// The sizes of a new blank hard disk image; choosing one attaches it and goes back.
+private struct BlankHardDiskPage: View {
+    @Environment(MenuNavigation.self) private var navigation
+    let model: Apple2
+    let drive: Int
+
+    var body: some View {
+        List {
+            ForEach(HardDiskImage.blankSizes, id: \.blocks) { size in
+                Button(size.name) {
+                    model.attachHardDisk(HardDiskImage.blank(blocks: size.blocks), drive: drive)
+                    navigation.pop()
+                }
+            }
+            .menuRows()
+        }
+    }
+}
+
+/// All the images: selecting a disk image puts it in drive 1 and boots it
+/// (with the Disk II controller on), pressing and holding one asks whether
+/// to remove it; while it is open, the Apple TV receives images (it shows
+/// up for *Send Image to tvOS* on the Mac, iPhone or iPad), and they turn
+/// up in the list.
+struct ImagesView: View {
+    let model: Apple2
+    let library: ImageLibrary
+    let close: () -> Void
 
     var body: some View {
         List {
             Section {
-                receiving.focusable()
+                MenuInfo { receiving }.menuRows()
             } footer: {
                 Text("On the Mac, iPhone or iPad, choose Send Image to tvOS in a drive's menu. "
                     + "Both devices must be on the same network. Stay on this screen while sending.")
+                .foregroundStyle(.secondary)
             }
             Section {
                 if library.files.isEmpty {
-                    Text("None yet.").focusable()
+                    MenuInfo { Text("None yet.") }.menuRows()
                 }
                 ForEach(library.files) { file in
-                    ImageRow(library: library, file: file, choose: nil)
+                    ImageRow(library: library, file: file, choose: choice(for: file))
                 }
                 if !library.unusable.isEmpty {
                     Button("Remove Missing and Invalid (\(library.unusable.count))", systemImage: "trash",
                            role: .destructive, action: library.removeUnusable)
+                    .menuRows()
                 }
             } footer: {
-                Text("Select an image, or press and hold it, to remove it. tvOS may delete images when it runs short of space; "
-                    + "they are listed as missing then: send them again.")
+                Text("Select a disk image to boot it in drive 1; press and hold an image to remove it. "
+                    + "tvOS may delete images when it runs short of space; they are listed as missing then: send them again.")
+                .foregroundStyle(.secondary)
             }
         }
-        .navigationTitle("Images")
         .libraryStatus(library)
         .onAppear {
             library.refresh()
             library.startReceiving()
         }
         .onDisappear { library.stopReceiving() }
+    }
+
+    /// A disk image, with the Disk II controller on: put it in drive 1 and boot it.
+    private func choice(for file: ImageLibrary.File) -> ((ImageLibrary.File) -> Void)? {
+        guard file.kind == .disk, model.diskII else { return nil }
+        return { file in
+            library.insert(file, into: model, drive: 0, boot: true)
+            close()
+        }
     }
 
     @ViewBuilder
@@ -224,40 +415,43 @@ struct ImagesView: View {
     }
 }
 
-/// The rows of a list of images, or why there are none.
-struct ImageRows: View {
+/// A list of images to choose from, under `heading`; with none, a "None
+/// yet." row and, below it, `empty`: why there are none.
+struct ImageSection: View {
+    var heading: String?
     let library: ImageLibrary
     let files: [ImageLibrary.File]
     let empty: String
     let choose: (ImageLibrary.File) -> Void
 
-    /// Below a list of images.
-    static let removeHint = "Press and hold an image to remove it."
-
     var body: some View {
-        // the message takes the focus: on a page with nothing focused (an
-        // empty drive 2, Load Binary) Back wouldn't go back
-        if files.isEmpty {
-            Text(empty).focusable()
-        }
-        ForEach(files) { file in
-            ImageRow(library: library, file: file, choose: choose)
+        Section {
+            if let heading { MenuHeading(heading) }
+            // the row takes the focus: on a page with nothing focused (an
+            // empty drive 2, Load Binary) Back wouldn't go back
+            if files.isEmpty {
+                MenuInfo { Text("None yet.") }.menuRows()
+            }
+            ForEach(files) { file in
+                ImageRow(library: library, file: file, choose: choose)
+            }
+        } footer: {
+            Text(files.isEmpty ? empty : "Press and hold an image to remove it.")
+                .foregroundStyle(.secondary)
         }
     }
 }
 
-/// An image: chosen with `choose` if it can be used; else, or with no
-/// `choose`, selecting it asks whether to remove it.  A long press removes
-/// it too.
+/// An image: selecting it chooses it with `choose`, if it can be used;
+/// pressing and holding it offers to remove it (its context menu).
 struct ImageRow: View {
     let library: ImageLibrary
     let file: ImageLibrary.File
     let choose: ((ImageLibrary.File) -> Void)?
-    @State private var asking = false
 
     var body: some View {
         Button {
-            if let choose, file.isUsable { choose(file) } else { asking = true }
+            if let choose, file.isUsable { choose(file) }
         } label: {
             HStack {
                 Text(file.name)
@@ -270,13 +464,11 @@ struct ImageRow: View {
                 }
             }
         }
+        .menuRows()
+        // tvOS's own press and hold: a long-press gesture doesn't stop the
+        // button's action, which comes on release
         .contextMenu {
             Button("Remove", systemImage: "trash", role: .destructive) { library.remove(file) }
-        }
-        .confirmationDialog(file.problem.map { "\(file.name): \($0)" } ?? file.name,
-                            isPresented: $asking, titleVisibility: .visible) {
-            Button("Remove", role: .destructive) { library.remove(file) }
-            Button("Cancel", role: .cancel) {}
         }
     }
 }
@@ -288,10 +480,88 @@ extension View {
             if let status = library.status {
                 Text(status)
                     .font(.callout)
+                    .foregroundStyle(.secondary)
                     .padding(.horizontal, 30)
                     .padding(.vertical, 14)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
             }
         }
     }
 }
+
+#if DEBUG
+/// A page of the menu on its own, for previews: as wide as in the menu,
+/// over its background, with the navigation its rows need (without it
+/// they trap); the pages it opens come up in its place, Back goes back.
+private struct MenuPagePreview<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: () -> Content
+    @State private var navigation = MenuNavigation()
+    @Namespace private var scope
+
+    var body: some View {
+        VStack(spacing: 30) {
+            Text(navigation.pages.last?.title ?? title)
+                .font(.title2.bold())
+                .foregroundStyle(.secondary)
+            Group {
+                if let page = navigation.pages.last { page.content } else { content() }
+            }
+            .id(navigation.pages.last?.id)
+            .focusScope(scope)
+            Text(navigation.help ?? " ")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+        // the rows' width in the menu on a 1920-point screen
+        .frame(width: 1920 - 1920 / ((1 + 5.0.squareRoot()) / 2) - 80)
+        .padding(.top, 60)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background { Rectangle().fill(.gray.opacity(0.5)).overlay(.regularMaterial) }
+        .ignoresSafeArea()
+        .environment(navigation)
+        .environment(\.menuScope, scope)
+        .onExitCommand { navigation.pop() }
+    }
+}
+
+#Preview("Menu") {
+    MenuView(model: .preview(), library: ImageLibrary(), style: .constant(.color), close: {})
+        .background { Rectangle().fill(.gray.opacity(0.5)).overlay(.regularMaterial) }
+}
+
+#Preview("Peripherals") {
+    MenuPagePreview(title: "Peripherals") { PeripheralsView(model: .preview()) }
+}
+
+#Preview("Sound") {
+    MenuPagePreview(title: "Sound") { SoundView(model: .preview()) }
+}
+
+#Preview("Keyboard") {
+    MenuPagePreview(title: "Keyboard") { KeyboardView(model: .preview(), close: {}) }
+}
+
+#Preview("Drive 1") {
+    MenuPagePreview(title: "Drive 1") {
+        DriveView(model: .preview(), library: ImageLibrary(), drive: 0, close: {})
+    }
+}
+
+#Preview("Hard Disk 1") {
+    MenuPagePreview(title: "Hard Disk 1") {
+        HardDiskView(model: .preview(), library: ImageLibrary(), drive: 0, close: {})
+    }
+}
+
+#Preview("Images") {
+    MenuPagePreview(title: "Images") { ImagesView(model: .preview(), library: ImageLibrary(), close: {}) }
+}
+
+#Preview("Choice") {
+    @Previewable @State var model = Apple2.Model.apple2e
+    MenuPagePreview(title: "Model") {
+        ChoicePage(selection: $model, options: Apple2.Model.allCases) { $0.rawValue }
+    }
+}
+#endif
