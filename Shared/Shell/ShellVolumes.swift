@@ -19,9 +19,9 @@ import Foundation
 /// or in the Files app: `prune` forgets it.
 ///
 /// The files as Apple2Kit's `AppleDisk.extract(into:)` writes them:
-/// `NAME#06XXXX.bin` (`BRUN name`), `NAME.bas` as text (`LOAD name`),
-/// `NAME.txt`, folders for ProDOS directories, CiderPress's `NAME#TTAAAA.bin`
-/// for the rest; a locked file read-only.
+/// `NAME.bas` as text (`LOAD name`); AppleSingle files with the name, type,
+/// aux type and dates in them for the rest: `NAME.txt`, `NAME.bin` (`BRUN
+/// name`); folders for ProDOS directories; a locked file read-only.
 nonisolated final class ShellVolumes {
     /// A disk's files under `folder`.
     struct Mount {

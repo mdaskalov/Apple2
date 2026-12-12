@@ -63,18 +63,18 @@ Applesoft's `?SYNTAX ERROR` as ever.
 
 | Line | What it does |
 |---|---|
-| `ls [path]` | the folder's files as DOS 3.3's CATALOG lists a disk: `*` if locked (read-only), the type, the size in sectors (what DOS would take for it), the name; folders (`D`) and the disk images `mount` reads (`V`) first, then `.bas` (`A`), `.bin` (`B`), `.txt` (`T`), CiderPress's `NAME#TTAAAA` (by its type) and AppleSingle files, as cc65 writes a program (by their ProDOS type; with the real name inside, else the file's name without `.as`); other files are left out. It waits for a key when the screen is full, as CATALOG does. `*`, `?` and `[…]` in the last name: the files that match, in any case |
+| `ls [-al] [path]` | the folder's files as DOS 3.3's CATALOG lists a disk: `*` if locked (read-only), the type, the size in sectors (what DOS would take for it), the name; folders (`D`) and the disk images `mount` reads (`V`) first, then `.bas` (`A`), `.bin` (`B`), `.txt` (`T`), CiderPress's `NAME#TTAAAA` (by its type) and AppleSingle files, as cc65 writes a program (by their ProDOS type; with the real name inside, else the file's name without `.as`); other files are left out. It waits for a key when the screen is full, as CATALOG does. `*`, `?` and `[…]` in the last name: the files that match, in any case. `-a`: `.`, `..` and hidden files too; `-l`: each file's address (aux type), length and an AppleSingle file's creation date (`A$2000 L$0123 12-DEC-26 10:30`), on its line in 80 columns, on a line under it in 40. Options as Unix takes them: `-a -l`, `-al`, `-la` |
 | `cd [path]` | the folder the commands work in (alone or `~`: the home folder, `/` on the iPhone, iPad and Apple TV; `-`: the one before); kept for the next launch |
 | `pwd` | which folder that is |
-| `LOAD name` | an Applesoft program in place of the one there: text (each numbered line read and tokenized by Applesoft's own LINGET and PARSE, in order of the numbers: a later line replaces one with its number, a number alone takes it out, lines without a number are left out; in capitals on the ][+ and with caps lock, else outside quotes) or tokenized (`dsk.py extract`'s); linked at TXTTAB, then `CLEAR`. An error (`?SYNTAX ERROR` for a number over 63999, `?OUT OF MEMORY ERROR`) stops it, with the line. The name as typed, else with `.bas` or `.as`, else with a CiderPress `#TTXXXX` tag, else an AppleSingle file's real name (its data fork read) |
+| `LOAD name` | an Applesoft program in place of the one there: text (each numbered line read and tokenized by Applesoft's own LINGET and PARSE, in order of the numbers: a later line replaces one with its number, a number alone takes it out, lines without a number are left out; in capitals on the ][+ and with caps lock, else outside quotes) or tokenized (`dsk.py extract`'s); linked at TXTTAB, then `CLEAR`. An error (`?SYNTAX ERROR` for a number over 63999, `?OUT OF MEMORY ERROR`) stops it, with the line. The name as typed, else with `.bas` or `.as`, else with a CiderPress `#TTXXXX` tag, else an AppleSingle file's real name (its data fork read). Only an Applesoft program (`.bas`, or type A): anything else is `file type mismatch` |
 | `RUN name` | `LOAD`, then `RUN` (a `RUN` with a line number, or none, is Applesoft's) |
 | `SAVE name` | the program as text, a line each as `LIST` spells it (`name.bas` if the name has no extension), in place of a file of that name in any case; a locked one is left alone |
-| `BLOAD name[,A$addr]` | a binary at `,A$2000` (hex) or `,A8192`, else at the `XXXX` of a `#TTXXXX` in its name, else at $0800. `BLOAD game` finds `GAME#060800.bin`. An AppleSingle file (cc65's `cl65 -t apple2 hello.c` writes `hello`) loads its data fork at its aux type; it is found by its real name too, as `ls` lists it. The address and length go where DOS 3.3's own BLOAD leaves them, with DOS 3.3 or none: A at $AA72–$AA73 (`PEEK(43634)+256*PEEK(43635)`), L at $AA60–$AA61 (`PEEK(43616)+256*PEEK(43617)`). With ProDOS in, in BASIC.SYSTEM's A and L parameters: A at $BE58–$BE59 (`PEEK(48728)+256*PEEK(48729)`), L at $BE5F–$BE60 (`PEEK(48735)+256*PEEK(48736)`) |
+| `BLOAD name[,A$addr]` | a binary at `,A$2000` (hex) or `,A8192`, else at the `XXXX` of a `#TTXXXX` in its name, else at $0800. `BLOAD game` finds `GAME#060800.bin`. An AppleSingle file (cc65's `cl65 -t apple2 hello.c` writes `hello`) loads its data fork at its aux type; it is found by its real name too, as `ls` lists it. An Applesoft program is `file type mismatch` (`BRUN` too). The address and length go where DOS 3.3's own BLOAD leaves them, with DOS 3.3 or none: A at $AA72–$AA73 (`PEEK(43634)+256*PEEK(43635)`), L at $AA60–$AA61 (`PEEK(43616)+256*PEEK(43617)`). With ProDOS in, in BASIC.SYSTEM's A and L parameters: A at $BE58–$BE59 (`PEEK(48728)+256*PEEK(48729)`), L at $BE5F–$BE60 (`PEEK(48735)+256*PEEK(48736)`) |
 | `BRUN name[,A$addr]` | the same, then called: its RTS comes back to ] |
 | `BSAVE name,A$addr,L$len` | `len` bytes of memory from `addr` (each `$hex` or decimal, as DOS 3.3 takes them) to `NAME#06XXXX.bin`, `XXXX` the address: `BSAVE PIC,A$2000,L$2000` writes `PIC#062000.bin`. In place of the binary `name` stands for in that folder (`BLOAD`'s way, so one saved at another address goes); a locked one is left alone |
-| `mount image` | a DOS 3.3 or ProDOS disk's files copied out to `/Volumes/Apple2/NAME` (below); prints the folder. The image mounted already: its folder as it is |
+| `mount image` | the extension may be left out (`mount GAMES` finds `GAMES.dsk`); a DOS 3.3 or ProDOS disk's files copied out to `/Volumes/Apple2/NAME` (below); prints the folder. The image mounted already: its folder as it is |
 | `mount` (alone) | the disks mounted, their folders and images |
-| `umount name` | the folder deleted (by its name, its path or the image's path; `-a`: all): what was changed in it is lost, the image isn't written. The shell in it goes to the image's folder |
+| `umount [-a] name` | the folder deleted (by its name, its path or the image's path; `umount -a`: all): what was changed in it is lost, the image isn't written. The shell in it goes to the image's folder |
 
 Paths are as Unix has them (`/`, `..`, `.`, `~`), from the shell's root:
 the Mac's `/`; on the iPhone and iPad the app's folder (*On My iPhone ▸
@@ -202,20 +202,25 @@ ProDOS `SYS` files (they need ProDOS in memory).
 
 | On the disk | File |
 |---|---|
-| B, BIN | `NAME#06XXXX.bin`, XXXX the load address: `BRUN name` |
 | A, BAS | `NAME.bas`, the program as text (`LIST`'s spacing): `LOAD`/`RUN name` |
-| T, TXT (sequential) | `NAME.txt`: ASCII, lines ending in LF; a name with an extension already as it is (`CLOCK.S`, `SOURCE.PAS`) |
+| T, TXT | `NAME.txt`, an AppleSingle file (the text without the high bit); a name with an extension already as it is (`CLOCK.S.txt`) |
 | ProDOS directory | a folder with its files |
-| anything else (I, S, R, SYS…) | `NAME#TTAAAA` (CiderPress's: ProDOS type and aux type; DOS 3.3's as ProDOS has them: I $FA, S $F2, R $FE), the bytes as they are |
+| anything else (B, I, S, R, SYS…) | `NAME.bin`, an AppleSingle file: `BRUN name` for a B |
+
+Every file but a `.bas` is AppleSingle (Apple2Kit's `AppleSingle.bytes`):
+the real name, the ProDOS type and aux type (a B file's load address;
+DOS 3.3's types as ProDOS has them: I $FA, S $F2, R $FE), the access and
+ProDOS's dates in it, the bytes as the disk has them in its data fork
+(DOS 3.3's without the address and length in front). `ls` shows the type
+and, with `-l`, the address, length and date from it.
 
 A locked file (DOS 3.3) or one ProDOS's access byte keeps from writing is
-read-only; ProDOS's files have their modification dates. Control
+read-only; ProDOS's files have their creation and modification dates. Control
 characters in DOS 3.3 names are left out (a name of nothing else: `UNTITLED`).
 Two files with one name on the Mac (`HELLO.BAS` and the program `HELLO`,
 or DOS 3.3's `Hello` and `HELLO`: the volume ignores case): a name as it
 is on the disk has it, the one the shell made gets a number before the
-tag and the extension (`HELLO 2.bas`, `PROG 2#061000.bin`), so `BRUN` and
-CiderPress still find the address.
+extension (`HELLO 2.bas`, `PROG 2.bin`).
 
 On the Mac `/Volumes/Apple2` is a disk image of the app's own
 (`ShellVolumes`): a sparse bundle in

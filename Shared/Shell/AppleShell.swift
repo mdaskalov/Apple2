@@ -7,9 +7,11 @@ import Observation
 /// no host program runs.  A line Applesoft doesn't take is one of these,
 /// or Applesoft's ?SYNTAX ERROR as ever:
 ///
-/// - `ls [path]`: the folder's (or `path`'s) programs and binaries as DOS
+/// - `ls [-al] [path]`: the folder's (or `path`'s) programs and binaries as DOS
 ///   3.3's CATALOG lists a disk (`ShellCatalog`); folders as `D`, disk
-///   images (to `mount`) as `V`.  `*`,
+///   images (to `mount`) as `V`; `-a` `.`, `..` and hidden files too, `-l`
+///   each file's address, length and creation date (80 columns: on its
+///   line, 40: under it).  `*`,
 ///   `?` and `[…]` in the name (not in the folders before it): the files
 ///   that match, in any case (`fnmatch`);
 /// - `cd [path]`: the folder the commands look in (alone: the home folder;
@@ -26,9 +28,12 @@ import Observation
 ///   at its aux type when there is no `,A`;
 /// - `BSAVE name,A addr,L length` (each `$hex` or decimal, as DOS 3.3 has
 ///   them): main memory to `name#06XXXX.bin`, in place of `name`'s binary there;
-/// - `mount image`: a DOS 3.3 or ProDOS disk's files copied out to
+/// - `mount image` (its extension may be left out): a DOS 3.3 or ProDOS disk's files copied out to
 ///   `/Volumes/Apple2/NAME` (`ShellVolumes`), `mount` alone the disks
-///   mounted, `umount name` (`-a`: all) the folder deleted.
+///   mounted, `umount name` (`umount -a`: all) the folder deleted.
+///
+/// Options as Unix commands take them (`options`): before the arguments,
+/// `-a -l`, `-al` or `-la`, in any case.
 ///
 /// With DOS 3.3 or ProDOS in, the shell takes only these lines, `LOAD` and
 /// the rest with a host path (`claims`); the others are DOS's or ProDOS's.
@@ -157,12 +162,11 @@ final class AppleShell {
 
     private static func command(_ line: String) -> Command? {
         let text = line.trimmingCharacters(in: .whitespaces)
-        if let m = try? lsPattern.wholeMatch(in: text) { return .ls(unquoted(group(m, 1))) }
+        if let m = try? lsPattern.wholeMatch(in: text) { return .ls(group(m, 1)) }     // options first: `list`
         if let m = try? cdPattern.wholeMatch(in: text) { return .cd(unquoted(group(m, 1))) }
         if text.lowercased() == "pwd" { return .pwd }
         if let m = try? mountPattern.wholeMatch(in: text) {
-            let arg = unquoted(group(m, 2))
-            return group(m, 1).lowercased() == "mount" ? .mount(arg) : .unmount(arg)
+            return group(m, 1).lowercased() == "mount" ? .mount(unquoted(group(m, 2))) : .unmount(group(m, 2))
         }
         if let m = try? bsavePattern.wholeMatch(in: text) {
             return .bsave(name: unquoted(group(m, 1)), address: group(m, 2), length: group(m, 3))
@@ -205,6 +209,25 @@ final class AppleShell {
     private static func unquoted(_ arg: String) -> String {
         arg.trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "\"'"))
             .replacingOccurrences(of: "\\ ", with: " ")
+    }
+
+    /// The options at the start of `args` (`-a -l`, `-al`, `-LA`…; `--`
+    /// ends them, `-` alone is an argument), in lower case, and the rest;
+    /// `bad`: the first letter not in `allowed`.
+    static func options(_ args: String, allowed: String) -> (options: Set<Character>, rest: String, bad: Character?) {
+        var rest = Substring(args.trimmingCharacters(in: .whitespaces))
+        var options = Set<Character>()
+        while rest.hasPrefix("-") {
+            let word = rest.prefix { $0 != " " }
+            guard word.count > 1 else { break }
+            rest = rest.dropFirst(word.count).drop { $0 == " " }
+            if word == "--" { break }
+            for c in word.dropFirst().lowercased() {
+                guard allowed.contains(c) else { return (options, String(rest), c) }
+                options.insert(c)
+            }
+        }
+        return (options, String(rest), nil)
     }
 
     /// Text for the Apple's screen, then the ] prompt.
@@ -265,9 +288,13 @@ final class AppleShell {
 
     // MARK: ls
 
-    private func list(_ typed: String) {
+    private func list(_ args: String) {
+        let (options, rest, bad) = Self.options(args, allowed: "al")
+        if let bad { return say("ls: illegal option -- \(bad)\nusage: ls [-al] [path]\n") }
+        let all = options.contains("a")
+        let typed = Self.unquoted(rest)
         let fm = FileManager.default
-        var urls: [URL]
+        var urls: [URL], dots: [ShellCatalog.Entry] = []
         let name = (typed as NSString).lastPathComponent
         if name.contains(where: { "*?[".contains($0) }) {
             let folder = Self.existing(resolve((typed as NSString).deletingLastPathComponent))
@@ -278,14 +305,18 @@ final class AppleShell {
             guard let path = Self.existing(resolve(typed)) else { return say("ls: no such file or folder: \(typed)\n") }
             let url = Self.url(path)
             urls = fm.isDirectory(url) ? (try? fm.contentsOfDirectory(atPath: url.path))?.map { url.appending(path: $0) } ?? [] : [url]
+            if all, fm.isDirectory(url) {
+                dots = [".", ".."].map { ShellCatalog.Entry(name: $0, type: "D", locked: false, sectors: nil) }
+            }
         }
         let entries = urls.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
-            .compactMap(ShellCatalog.entry)
-        let ordered = ["D", "V"].flatMap { type in entries.filter { $0.type == type } }
+            .compactMap { ShellCatalog.entry($0, all: all) }
+        let ordered = dots + ["D", "V"].flatMap { type in entries.filter { $0.type == type } }
             + entries.filter { $0.sectors != nil }
         guard let apple else { return }
         text.lowercase = apple.model.isIIe
-        prompt.print(ShellCatalog.listing(ordered, text: &text))
+        prompt.print(ShellCatalog.listing(ordered, long: options.contains("l"),
+                                             columns: apple.machine.video.col80 ? 80 : 40, text: &text))
         prompt.finish()
     }
 
@@ -328,7 +359,11 @@ final class AppleShell {
             }
             return
         }
-        guard let path = Self.existing(resolve(name)), !FileManager.default.isDirectory(Self.url(path)) else {
+        // As given, else with each disk image extension added (`mount GAMES` → GAMES.dsk).
+        let isImage = { (path: String) in !FileManager.default.isDirectory(Self.url(path)) }
+        let resolved = resolve(name)
+        guard let path = Self.existing(resolved).flatMap({ isImage($0) ? $0 : nil })
+                ?? ShellCatalog.images.lazy.compactMap({ Self.existing(resolved + "." + $0) }).first(where: isImage) else {
             return say("mount: no such disk image: \(name)\n")
         }
         let image = Self.url(path)
@@ -347,9 +382,11 @@ final class AppleShell {
     /// `umount -a`: all of them.  Out of the folder first if the shell is in it.
     /// Never `volumesQueue.sync` from here: on the Mac an eject waits ~11 s
     /// for the main thread to answer DiskArbitration (`unmountAll`).
-    private func unmount(_ name: String) {
-        guard !name.isEmpty else { return say("umount: a mounted disk's name, folder or image (-a: all)\n") }
-        let all = name.uppercased() == "-A"
+    private func unmount(_ args: String) {
+        let (options, rest, bad) = Self.options(args, allowed: "a")
+        if let bad { return say("umount: illegal option -- \(bad)\nusage: umount [-a] [name]\n") }
+        let all = options.contains("a"), name = Self.unquoted(rest)
+        guard all || !name.isEmpty else { return say("umount: a mounted disk's name, folder or image (-a: all)\n") }
         let url = Self.url(Self.existing(resolve(name)) ?? resolve(name))
         volumesQueue.async { [volumes] in
             let found = all ? volumes.mounts : volumes.mount(at: url, named: name).map { [$0] } ?? []
@@ -411,6 +448,12 @@ final class AppleShell {
         guard let url = file(named: name, extension: program ? "bas" : "bin"),
               let data = try? Data(contentsOf: url)
         else { return say("\(command.lowercased()): can't read \(name)\n") }
+        // LOAD and RUN take only an Applesoft program: a .bas file or an AppleSingle (or tagged) one of type A
+        // and BLOAD and BRUN no Applesoft program
+        let type = ShellCatalog.entry(url, all: true)?.type
+        if program ? type != "A" : type == "A" {
+            return say("\(command.lowercased()): file type mismatch: \(name)\n")
+        }
         let binary = Apple2.binary([UInt8](data), named: url.lastPathComponent)     // an AppleSingle file's data fork
         let bytes = binary.bytes
         if program {

@@ -24,6 +24,13 @@ import Foundation
 /// length B keeps, the length A and I keep; a `.bas` listing as tokenized)
 /// in sectors, and a track/sector list for every 122 of them.  An
 /// AppleSingle file whose access can't be written is locked too.
+///
+/// `ls -a` lists `.` and `..` and the hidden files too; `ls -l` adds a
+/// file's address (aux type: an AppleSingle file's, a type tag's), its
+/// length (the bytes the size is worked out from, without what DOS keeps in
+/// front) and an AppleSingle file's creation date, the ones it has (`A$2000
+/// L$0123 12-DEC-26 10:30`): in 80 columns on the file's line, in 40 on a
+/// line under it.
 nonisolated enum ShellCatalog {
     struct Entry {
         let name: String
@@ -31,24 +38,28 @@ nonisolated enum ShellCatalog {
         let locked: Bool
         /// Nil: a folder or a disk image.
         let sectors: Int?
+        var address: UInt16? = nil
+        var length: Int? = nil
+        var created: Date? = nil
     }
 
-    /// The entry `url` gets; nil: one `ls` leaves out.
-    static func entry(_ url: URL) -> Entry? {
+    /// The entry `url` gets; nil: one `ls` leaves out (a hidden one unless `all`).
+    static func entry(_ url: URL, all: Bool = false) -> Entry? {
         let fm = FileManager.default
         let file = url.lastPathComponent
-        guard !file.hasPrefix(".") else { return nil }
+        guard all || !file.hasPrefix(".") else { return nil }
         if fm.isDirectory(url) {
             return Entry(name: file, type: "D", locked: false, sectors: nil)
         }
         if images.contains((file as NSString).pathExtension.lowercased()) {
             return Entry(name: file, type: "V", locked: !fm.isWritableFile(atPath: url.path), sectors: nil)
         }
-        var type: Character?, name = file
+        var type: Character?, name = file, address: UInt16?
         let ext = (file as NSString).pathExtension.lowercased()
         if let tag = file.firstMatch(of: tagPattern) {
             name = String(file[..<tag.range.lowerBound])
             type = UInt8(tag.output.1, radix: 16).map(Self.type)
+            address = UInt16(tag.output.2, radix: 16)
         } else if types[ext] != nil || ext == "as" {
             name = (file as NSString).deletingPathExtension
             type = types[ext]
@@ -61,18 +72,20 @@ nonisolated enum ShellCatalog {
             type = single.fileType.map(Self.type) ?? type ?? "B"
             locked = locked || single.isLocked
             size = single.data.count
+            address = single.auxType ?? address
         } else {
             size = (try? fm.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
         }
         guard let type else { return nil }
+        let bytes = type == "A" && single == nil ? bytes(ofProgram: url, size: size) : size
         let length: Int = switch type {
-        case "A": (single == nil ? bytes(ofProgram: url, size: size) : size) + 2
-        case "I": size + 2
-        case "B": size + 4
-        default: size
+        case "A", "I": bytes + 2
+        case "B": bytes + 4
+        default: bytes
         }
         let data = (length + 255) / 256
-        return Entry(name: name, type: type, locked: locked, sectors: data + max(1, (data + 121) / 122))
+        return Entry(name: name, type: type, locked: locked, sectors: data + max(1, (data + 121) / 122),
+                     address: address, length: bytes, created: single?.created)
     }
 
     /// The letter CATALOG shows for a ProDOS file type (DOS 3.3's types as
@@ -92,10 +105,10 @@ nonisolated enum ShellCatalog {
     private static let types: [String: Character] = ["bas": "A", "bin": "B", "txt": "T"]
 
     /// The disk images `mount` reads (Apple2Kit's `AppleDisk`): listed with their extension.
-    private static let images: Set = ["dsk", "do", "po", "2mg", "hdv"]
+    static let images = ["dsk", "do", "po", "2mg", "hdv"]
 
     /// `#TTAAAA` at the end, or before `.bin`.
-    private static let tagPattern = #/#([0-9A-Fa-f]{2})[0-9A-Fa-f]{4}(?:\.[Bb][Ii][Nn])?$/#
+    private static let tagPattern = #/#([0-9A-Fa-f]{2})([0-9A-Fa-f]{4})(?:\.[Bb][Ii][Nn])?$/#
 
     /// An Applesoft program's bytes as DOS keeps it: a tokenized one's as
     /// they are, a listing's (no 0 in it) tokenized – each line a link, its
@@ -112,21 +125,46 @@ nonisolated enum ShellCatalog {
     }
 
     /// The entries as CATALOG prints them (Apple ASCII through `text`,
-    /// CR after each line), with its waits for a key.
-    static func listing(_ entries: [Entry], text: inout AppleText) -> [UInt8] {
+    /// CR after each line), with its waits for a key; `long` (`ls -l`): a
+    /// file's address, length and creation date after it in 80 `columns`,
+    /// on a line under it in 40.
+    static func listing(_ entries: [Entry], long: Bool = false, columns: Int = 40, text: inout AppleText) -> [UInt8] {
         var out: [UInt8] = []
         var lines = 22
-        for entry in entries {
-            let size = digits(entry.sectors ?? 0)
-            let name = String(entry.name.prefix(30)).padding(toLength: 30, withPad: " ", startingAt: 0)
-            out += text.convert(Data("\(entry.locked ? "*" : " ")\(entry.type) \(size) \(name)\n".utf8))
+        func line(_ s: String) {
+            out += text.convert(Data("\(s)\n".utf8))
             lines -= 1
             if lines == 0 {
                 out.append(BasicPrompt.waitForKey)
                 lines = 21
             }
         }
+        for entry in entries {
+            let size = digits(entry.sectors ?? 0)
+            let name = String(entry.name.prefix(30)).padding(toLength: 30, withPad: " ", startingAt: 0)
+            let file = "\(entry.locked ? "*" : " ")\(entry.type) \(size) \(name)"
+            let details = !long || entry.sectors == nil ? "" : [
+                entry.address.map { String(format: "A$%04X", $0) },
+                entry.length.map { String(format: "L$%04X", $0) },
+                entry.created.map(date)].compactMap { $0 }.joined(separator: " ")
+            if details.isEmpty {
+                line(file)
+            } else if columns >= 80 {
+                line(file + " " + details)
+            } else {
+                line(file)
+                line("       " + details)
+            }
+        }
         return out
+    }
+
+    /// A date as ProDOS's CATALOG prints one: `12-DEC-26 10:30`.
+    private static func date(_ date: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        let months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+        return String(format: "%02d-%@-%02d %02d:%02d", c.day ?? 1, months[(c.month ?? 1) - 1],
+                      (c.year ?? 0) % 100, c.hour ?? 0, c.minute ?? 0)
     }
 
     /// Three digits, as CATALOG's $AE42 prints them: hundreds, tens, ones,

@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mdaskalov/Apple2Kit.git",
       "state" : {
-        "revision" : "29bf81cdaaf822386e33f0fcc27f278364d56a2e",
-        "version" : "1.15.0"
+        "revision" : "edd605cc26ad5726c61d1f0c66a5cdc542509f77",
+        "version" : "1.16.0"
       }
     },
     {

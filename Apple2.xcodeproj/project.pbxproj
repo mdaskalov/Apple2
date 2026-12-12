@@ -9,10 +9,12 @@
 /* Begin PBXBuildFile section */
 		C40DC10D30A9F2CC00B1C856 /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C40DC10C30A9F2CC00B1C856 /* Apple2Kit */; };
 		C413A78230ACB667002799AF /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C413A78130ACB667002799AF /* Apple2Kit */; };
+		C434C34930CDD1FD00311E2E /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C434C34830CDD1FD00311E2E /* Apple2Kit */; };
+		C434C34B30CDD20500311E2E /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C434C34A30CDD20500311E2E /* Apple2Kit */; };
+		C434C34D30CDD20C00311E2E /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C434C34C30CDD20C00311E2E /* Apple2Kit */; };
 		C455C24D30BDAFE700B05AD9 /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C455C24C30BDAFE700B05AD9 /* Apple2Kit */; };
+		C47E030B30CBF85900716EDD /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C47E030A30CBF85900716EDD /* Apple2Kit */; };
 		C4BAF4D330C8576000B6233D /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C4BAF4D230C8576000B6233D /* Apple2Kit */; };
-		C4BAF5AB30C8B4D800B6233D /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C4BAF5AA30C8B4D800B6233D /* Apple2Kit */; };
-		C4BAF5AD30C8B4DD00B6233D /* Apple2Kit in Frameworks */ = {isa = PBXBuildFile; productRef = C4BAF5AC30C8B4DD00B6233D /* Apple2Kit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -89,19 +91,21 @@
 				C455C24D30BDAFE700B05AD9 /* Apple2Kit in Frameworks */,
 				C4BAF4D330C8576000B6233D /* Apple2Kit in Frameworks */,
 				C40DC10D30A9F2CC00B1C856 /* Apple2Kit in Frameworks */,
+				C434C34930CDD1FD00311E2E /* Apple2Kit in Frameworks */,
+				C47E030B30CBF85900716EDD /* Apple2Kit in Frameworks */,
 				C413A78230ACB667002799AF /* Apple2Kit in Frameworks */,
 			);
 		};
 		C4F0000130B0000000000005 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
-				C4BAF5AD30C8B4DD00B6233D /* Apple2Kit in Frameworks */,
+				C434C34D30CDD20C00311E2E /* Apple2Kit in Frameworks */,
 			);
 		};
 		C4F0000130B0000000000105 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
-				C4BAF5AB30C8B4D800B6233D /* Apple2Kit in Frameworks */,
+				C434C34B30CDD20500311E2E /* Apple2Kit in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -161,6 +165,8 @@
 				C413A78130ACB667002799AF /* Apple2Kit */,
 				C455C24C30BDAFE700B05AD9 /* Apple2Kit */,
 				C4BAF4D230C8576000B6233D /* Apple2Kit */,
+				C47E030A30CBF85900716EDD /* Apple2Kit */,
+				C434C34830CDD1FD00311E2E /* Apple2Kit */,
 			);
 			productName = Apple2;
 			productReference = C4259F8F309DB6A90088957C /* Apple2.app */;
@@ -182,7 +188,7 @@
 			);
 			name = Apple2TV;
 			packageProductDependencies = (
-				C4BAF5AC30C8B4DD00B6233D /* Apple2Kit */,
+				C434C34C30CDD20C00311E2E /* Apple2Kit */,
 			);
 			productName = Apple2TV;
 			productReference = C4F0000130B0000000000002 /* Apple2TV.app */;
@@ -205,7 +211,7 @@
 			);
 			name = Apple2Touch;
 			packageProductDependencies = (
-				C4BAF5AA30C8B4D800B6233D /* Apple2Kit */,
+				C434C34A30CDD20500311E2E /* Apple2Kit */,
 			);
 			productName = Apple2Touch;
 			productReference = C4F0000130B0000000000101 /* Apple2Touch.app */;
@@ -236,7 +242,7 @@
 			mainGroup = C4259F86309DB6A90088957C;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				C4BAF5A930C8B4C600B6233D /* XCRemoteSwiftPackageReference "Apple2Kit" */,
+				C434C34730CDD1FD00311E2E /* XCRemoteSwiftPackageReference "Apple2Kit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C4259F90309DB6A90088957C /* Products */;
@@ -498,7 +504,6 @@
 				INFOPLIST_FILE = Apple2TV/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Apple2;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -532,7 +537,6 @@
 				INFOPLIST_FILE = Apple2TV/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Apple2;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -667,12 +671,12 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		C4BAF5A930C8B4C600B6233D /* XCRemoteSwiftPackageReference "Apple2Kit" */ = {
+		C434C34730CDD1FD00311E2E /* XCRemoteSwiftPackageReference "Apple2Kit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/mdaskalov/Apple2Kit.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.15.0;
+				minimumVersion = 1.16.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -686,22 +690,31 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = Apple2Kit;
 		};
+		C434C34830CDD1FD00311E2E /* Apple2Kit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C434C34730CDD1FD00311E2E /* XCRemoteSwiftPackageReference "Apple2Kit" */;
+			productName = Apple2Kit;
+		};
+		C434C34A30CDD20500311E2E /* Apple2Kit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C434C34730CDD1FD00311E2E /* XCRemoteSwiftPackageReference "Apple2Kit" */;
+			productName = Apple2Kit;
+		};
+		C434C34C30CDD20C00311E2E /* Apple2Kit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C434C34730CDD1FD00311E2E /* XCRemoteSwiftPackageReference "Apple2Kit" */;
+			productName = Apple2Kit;
+		};
 		C455C24C30BDAFE700B05AD9 /* Apple2Kit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Apple2Kit;
+		};
+		C47E030A30CBF85900716EDD /* Apple2Kit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Apple2Kit;
 		};
 		C4BAF4D230C8576000B6233D /* Apple2Kit */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = Apple2Kit;
-		};
-		C4BAF5AA30C8B4D800B6233D /* Apple2Kit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C4BAF5A930C8B4C600B6233D /* XCRemoteSwiftPackageReference "Apple2Kit" */;
-			productName = Apple2Kit;
-		};
-		C4BAF5AC30C8B4DD00B6233D /* Apple2Kit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = C4BAF5A930C8B4C600B6233D /* XCRemoteSwiftPackageReference "Apple2Kit" */;
 			productName = Apple2Kit;
 		};
 /* End XCSwiftPackageProductDependency section */
