@@ -11,7 +11,7 @@ import Network
 ///
 /// The Apple TV answers one byte, 0: kept, else refused, and closes.
 nonisolated enum TVTransfer {
-    static let serviceType = "_apple2emu._tcp"
+    static let serviceType = "_apple2._tcp"
     static let magic = Data("A2E1".utf8)
     /// The most the Apple TV takes (a .woz is well under it).
     static let maxSize = 16 << 20

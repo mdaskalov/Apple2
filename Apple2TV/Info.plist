@@ -17,7 +17,7 @@
 	<true/>
 	<key>NSBonjourServices</key>
 	<array>
-		<string>_apple2emu._tcp</string>
+		<string>_apple2._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Apple2 receives disk images from Apple2 on your Mac, iPhone or iPad.</string>
