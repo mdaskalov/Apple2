@@ -5,7 +5,8 @@ import UIKit
 
 /// The TV's screen: the Apple's, as big as the safe area lets it be, the
 /// drives' lights beside it, and messages above.  The remote's Back (Menu)
-/// button, or a game controller's Menu button, brings up the menu
+/// button, a game controller's Menu button or a keyboard's F12 (its esc is
+/// the Apple's ESC) brings up the menu
 /// (`MenuView`) and pauses the machine; there, Back returns to the Apple.
 /// The TV button leaves the app.
 struct ContentView: View {
@@ -33,7 +34,6 @@ struct ContentView: View {
             .overlay(alignment: .top) { messages }
             .background(Color.black.ignoresSafeArea())
             .background(MenuButton(action: openMenu))
-            .onExitCommand(perform: openMenu)
             .fullScreenCover(isPresented: $menu) {
                 // over the whole screen, the Apple's blurred behind it; a
                 // gray under the material: over the Apple's black it was black
@@ -106,9 +106,9 @@ struct DriveLights: View {
 
 /// Calls `action` when the remote's Back (Menu) button (not a keyboard's esc:
 /// that is the Apple's ESC) is pressed while the
-/// Apple's screen has the focus, or a game controller's Menu button (a
+/// Apple's screen has the focus, a game controller's Menu button (a
 /// gamepad in use plays as the joystick only: its buttons don't come as
-/// presses).  Put it in the background of the screen.
+/// presses), or a keyboard's F12.  Put it in the background of the screen.
 ///
 /// The press is taken by a gesture recognizer on the hosting controller's
 /// view, above the screen: left alone, Back on the app's first screen
@@ -122,7 +122,7 @@ struct MenuButton: UIViewRepresentable {
 
     final class ReaderView: UIView, UIGestureRecognizerDelegate {
         var action: () -> Void
-        private var observer: NSObjectProtocol?
+        private var observers: [NSObjectProtocol] = []
         private lazy var recognizer: UITapGestureRecognizer = {
             let recognizer = UITapGestureRecognizer(target: self, action: #selector(pressed))
             recognizer.allowedPressTypes = [NSNumber(value: UIPress.PressType.menu.rawValue)]
@@ -152,8 +152,8 @@ struct MenuButton: UIViewRepresentable {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             recognizer.view?.removeGestureRecognizer(recognizer)
-            if let observer { NotificationCenter.default.removeObserver(observer) }
-            observer = nil
+            observers.forEach(NotificationCenter.default.removeObserver)
+            observers = []
             guard window != nil else { return }
             // the view of the controller the screen is in
             var responder = next
@@ -161,13 +161,28 @@ struct MenuButton: UIViewRepresentable {
             ((responder as? UIViewController)?.view ?? window)?.addGestureRecognizer(recognizer)
 
             watchControllers()
-            observer = NotificationCenter.default.addObserver(forName: .GCControllerDidConnect, object: nil,
-                                                              queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.watchControllers() }
-            }
+            watchKeyboard()
+            observers = [
+                NotificationCenter.default.addObserver(forName: .GCControllerDidConnect, object: nil,
+                                                       queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.watchControllers() }
+                },
+                NotificationCenter.default.addObserver(forName: .GCKeyboardDidConnect, object: nil,
+                                                       queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.watchKeyboard() }
+                },
+            ]
         }
 
         @objc private func pressed() { action() }
+
+        /// F12, as on the ESP32 Apple: the keyboard's esc is the Apple's.
+        private func watchKeyboard() {
+            GCKeyboard.coalesced?.keyboardInput?.keyChangedHandler = { [weak self] _, _, key, pressed in
+                guard pressed, key == .F12 else { return }
+                DispatchQueue.main.async { self?.action() }
+            }
+        }
 
         private func watchControllers() {
             for controller in GCController.controllers() {
