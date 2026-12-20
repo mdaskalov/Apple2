@@ -40,6 +40,8 @@ extension Apple2 {
     static let joystickKey = "Joystick"
     /// The key in the user defaults for the //e's caps lock.
     static let capsLockKey = "CapsLock"
+    /// The key in the user defaults for the hardware keyboard's layout.
+    static let keyboardLayoutKey = "KeyboardLayout"
     /// The key in the user defaults for the No-Slot Clock.
     static let noSlotClockKey = "NoSlotClock"
 
@@ -58,6 +60,7 @@ extension Apple2 {
         if let slots = savedCardSlots() { apple.cardSlots = slots }
         apple.joystick = defaults.object(forKey: joystickKey) as? Bool ?? apple.joystick
         apple.capsLock = defaults.object(forKey: capsLockKey) as? Bool ?? apple.capsLock
+        apple.keyboardLayout = defaults.string(forKey: keyboardLayoutKey).flatMap(KeyboardLayout.init) ?? .system
         apple.noSlotClock = defaults.object(forKey: noSlotClockKey) as? Bool ?? apple.noSlotClock
         SystemBell.shared.attach(to: apple)
         AppleShell.shared.attach(to: apple)
@@ -189,6 +192,16 @@ extension Apple2 {
         set {
             capsLock = newValue
             UserDefaults.standard.set(newValue, forKey: Self.capsLockKey)
+        }
+    }
+
+    /// The hardware keyboard's layout, kept for the next launch: what the
+    /// Keyboard Layout picker changes.
+    var savedKeyboardLayout: KeyboardLayout {
+        get { keyboardLayout }
+        set {
+            keyboardLayout = newValue
+            UserDefaults.standard.set(newValue.rawValue, forKey: Self.keyboardLayoutKey)
         }
     }
 

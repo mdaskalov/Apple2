@@ -243,6 +243,10 @@ struct KeyboardView: View {
                     .menuHelp("Many games' key to play with the joystick.")
                 Toggle("Caps Lock", systemImage: "capslock", isOn: $model.savedCapsLock)
                     .disabled(!model.model.isIIe)
+                Picker("Keyboard Layout", systemImage: "globe", selection: $model.savedKeyboardLayout) {
+                    ForEach(KeyboardLayout.allCases, id: \.self) { Text($0.name) }
+                }
+                .menuHelp("A Bluetooth keyboard's keys as the system's layout gives them, or as a US keyboard's.")
                 Toggle("Shell at ] Prompt", systemImage: "terminal", isOn: Bindable(AppleShell.shared).isOn)
                     .menuHelp("ls, cd, pwd, LOAD, RUN, SAVE, BLOAD, BRUN, mount and umount at Applesoft's ] prompt.")
             }
