@@ -284,7 +284,7 @@ struct DriveView: View {
             }
             ImageSection(heading: "Disk Images", library: library, files: library.disks,
                          empty: "No disk images yet. Choose Images… in Settings, then on the Mac, "
-                             + "iPhone or iPad choose Send Image to tvOS in a drive's menu.") { file in
+                             + "iPhone or iPad choose Send to tvOS….") { file in
                 library.insert(file, into: model, drive: drive, boot: drive == 0 && boot)
                 close()
             }
@@ -368,7 +368,7 @@ struct ImagesView: View {
             Section {
                 MenuInfo { receiving }.menuRows()
             } footer: {
-                Text("On the Mac, iPhone or iPad, choose Send Image to tvOS in a drive's menu. "
+                Text("On the Mac, iPhone or iPad, choose Send to tvOS…. "
                     + "Both devices must be on the same network. Stay on this screen while sending.")
                 .foregroundStyle(.secondary)
             }

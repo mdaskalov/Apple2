@@ -24,6 +24,8 @@ struct EmulatorCommands<Volume: View>: Commands {
                 }
             }
             Divider()
+            Button("Send to tvOS…") { model.chooseFilesForTV() }
+            Divider()
             Button("Load Binary…") { model.chooseBinary(run: false) }
                 .keyboardShortcut("l")
             Button("Run Binary…") { model.chooseBinary(run: true) }

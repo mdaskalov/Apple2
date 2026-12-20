@@ -13,8 +13,9 @@ import Network
 nonisolated enum TVTransfer {
     static let serviceType = "_apple2._tcp"
     static let magic = Data("A2E1".utf8)
-    /// The most the Apple TV takes (a .woz is well under it).
-    static let maxSize = 16 << 20
+    /// The most the Apple TV takes: a 32M hard disk (65535 blocks), with a
+    /// .2mg's header.
+    static let maxSize = 33 << 20
     static let maxNameLength = 255
 
     enum Failure: LocalizedError {

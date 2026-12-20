@@ -13,6 +13,7 @@ enum FileRequest: Equatable {
     case saveDisk(drive: Int)
     case saveHardDisk(drive: Int)
     case saveMemory
+    case sendToTV
 }
 
 @Observable
@@ -27,6 +28,7 @@ extension Apple2 {
     func chooseBinary(run: Bool) { FileRequests.shared.pending = .binary(run: run) }
     func chooseHardDisk(drive: Int, boot: Bool) { FileRequests.shared.pending = .hardDisk(drive: drive, boot: boot) }
     func saveHardDisk(drive: Int) { FileRequests.shared.pending = .saveHardDisk(drive: drive) }
+    func chooseFilesForTV() { FileRequests.shared.pending = .sendToTV }
 
     /// Makes a blank hard disk image of `blocks` blocks (a `.hdv`, never
     /// formatted) in the app's folder (`DocumentsFolder`: "Hard Disk 2.hdv",
@@ -100,9 +102,12 @@ struct FileDialogs: ViewModifier {
                 requests.pending = nil
                 handle(request)
             }
-            .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
-                guard case let .success(url) = result else { return }
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.data],
+                          allowsMultipleSelection: importRequest == .sendToTV) { result in
+                guard case let .success(urls) = result, let url = urls.first else { return }
                 switch importRequest {
+                case .sendToTV:
+                    model.sendFilesToTV(urls)
                 case let .disk(drive, boot):
                     model.insert(url, drive: drive, boot: boot)
                 case let .binary(run):
@@ -132,7 +137,7 @@ struct FileDialogs: ViewModifier {
 
     private func handle(_ request: FileRequest) {
         switch request {
-        case .disk, .binary, .hardDisk:
+        case .disk, .binary, .hardDisk, .sendToTV:
             importRequest = request
             importing = true
         case let .saveHardDisk(drive):

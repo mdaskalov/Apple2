@@ -53,6 +53,18 @@ extension Apple2 {
         }
     }
 
+    /// Asks for image files (one or more) and sends them to the Apple TV.
+    func chooseFilesForTV() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = Apple2.diskTypes + Apple2.hardDiskTypes
+        panel.allowsOtherFileTypes = true
+        panel.allowsMultipleSelection = true
+        panel.message = "Disk or hard disk images to send to the Apple TV (its Images… screen open)"
+        panel.prompt = "Send"
+        guard panel.runModal() == .OK else { return }
+        sendFilesToTV(panel.urls)
+    }
+
     /// Asks for a binary file (as `dsk.py extract` writes one) and the address
     /// to load it at; `run`: and runs it.
     func chooseBinary(run: Bool) {

@@ -19,6 +19,30 @@ extension Apple2 {
         }
     }
 
+    /// Sends image files (floppies or hard disks) to the Apple TV receiving
+    /// images, one after another; says how it went in the message bar.
+    func sendFilesToTV(_ urls: [URL]) {
+        guard !urls.isEmpty else { return }
+        Task {
+            var sent = 0
+            for url in urls {
+                let name = url.lastPathComponent
+                message = "Sending \(name) to tvOS…"
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                do {
+                    let data = try Data(contentsOf: url)
+                    let tv = try await TVTransfer.send(name: name, data: data)
+                    sent += 1
+                    message = urls.count == 1 ? "Sent \(name) to \(tv)." : "Sent \(sent) of \(urls.count) to \(tv)."
+                } catch {
+                    message = "Couldn't send \(name) to tvOS: \(error.localizedDescription)"
+                    return
+                }
+            }
+        }
+    }
+
     /// Puts a blank disk (`DiskImage.blank`: never formatted) in drive
     /// `drive`, writable, without a file: DOS 3.3's `INIT` or the ProDOS
     /// Filer formats it; "Save Image As…" keeps it.  Booted, it does what a

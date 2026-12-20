@@ -83,6 +83,9 @@ private struct MachinePanel: View {
                     }
                 }
                 Section {
+                    Button("Send to tvOS…", systemImage: "appletv") { close { model.chooseFilesForTV() } }
+                }
+                Section {
                     Button("Load Binary…", systemImage: "square.and.arrow.down") {
                         close { model.chooseBinary(run: false) }
                     }
