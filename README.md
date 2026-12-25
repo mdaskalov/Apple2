@@ -6,6 +6,7 @@ Apple TV**, written in Swift and SwiftUI. The emulator itself is the
 app around it.
 
 ![Mounting a disk image at the prompt and running a program from it](Docs/images/shell-mount.png)
+![tvOS configuration menu](Docs/images/tvos.png)
 
 ## Why this one
 
