@@ -16,6 +16,7 @@ struct ContentView: View {
     let scaler: ScreenScaler
     @AppStorage("ScreenStyle") private var style = Screen.Style.color
     @AppStorage("ShowsInfo") private var showsInfo = true
+    @AppStorage(Apple2.showsPaddlesKey) private var showsPaddles = true
     @State private var dropTargeted = false
     @State private var keyboard = Keyboard()
     /// The window's safe area (without the keyboard).
@@ -62,6 +63,7 @@ struct ContentView: View {
                 Spacer(minLength: 0)
             }
             menu
+                .overlay(alignment: .leading) { paddles(stacked: false).padding(.leading, 14) }
             screen
                 .frame(height: max(min(size.width * 192 / 280, height - menuHeight), 0))
             if showsInfo {
@@ -79,10 +81,25 @@ struct ContentView: View {
                 .frame(width: max(min(height * 280 / 192, size.width - 96), 0), height: height)
             VStack(spacing: 0) {
                 menu
+                paddles(stacked: true)
+                    .frame(maxWidth: 160)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
                 if showsInfo {
                     info
                 }
             }
+        }
+    }
+
+    /// Where the joystick or its paddles are: left of the menu's buttons in
+    /// portrait, under them in landscape.
+    @ViewBuilder
+    private func paddles(stacked: Bool) -> some View {
+        if showsPaddles, apple.joystick {
+            PaddlePositions(apple: apple, stacked: stacked)
+                .font(.footnote)
+                .environment(\.colorScheme, .dark)
         }
     }
 

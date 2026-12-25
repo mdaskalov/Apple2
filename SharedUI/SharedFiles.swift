@@ -51,9 +51,4 @@ extension Apple2 {
         insert(DiskImage.blank(), drive: drive)
         setWriteProtected(false, drive: drive)
     }
-
-    /// A typed hex address (`$` and spaces ignored); nil if empty or not hex.
-    static func typedAddress(_ text: String) -> UInt16? {
-        UInt16(text.trimmingCharacters(in: CharacterSet(charactersIn: "$ ")), radix: 16)
-    }
 }

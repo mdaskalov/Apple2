@@ -8,7 +8,7 @@ import Observation
 /// tvOS keeps across launches), their names in the user defaults; tvOS may
 /// still delete the files when it runs short of space, and then they are
 /// listed as missing until removed.  Also the Apple TV's "file dialogs":
-/// disks and binaries read from here, disk images saved here.
+/// disks read from here, disk images saved here (the shell reads binaries: `/Disks`).
 @Observable
 final class ImageLibrary {
     struct File: Identifiable, Hashable {
@@ -53,10 +53,6 @@ final class ImageLibrary {
 
     var disks: [File] { files.filter { $0.kind == .disk } }
     var hardDisks: [File] { files.filter { $0.kind == .hardDisk } }
-    /// What may be a binary: all but the disks and text files.
-    var binaries: [File] {
-        files.filter { $0.kind == .other && URL(fileURLWithPath: $0.name).pathExtension.lowercased() != "txt" }
-    }
     var unusable: [File] { files.filter { !$0.isUsable } }
 
     static let defaultsKey = "ReceivedImages"
@@ -238,20 +234,6 @@ final class ImageLibrary {
         }
         apple.attachHardDisk(url, drive: drive, boot: boot)
         apple.setHardDiskWriteProtected(true, drive: drive)
-    }
-
-    /// Loads the binary `file` into `apple`'s memory, at the address in its
-    /// name (`NAME#TTXXXX`) or $0800 – an AppleSingle file's data fork at its
-    /// aux type (`Apple2.binary(_:named:)`); `run`: and runs it.
-    func load(_ file: File, into apple: Apple2, run: Bool) {
-        do {
-            let data = try Data(contentsOf: Self.url(for: file.name))
-            let binary = Apple2.binary([UInt8](data), named: file.name)
-            apple.load(binary.bytes, at: binary.address ?? 0x0800, run: run)
-        } catch {
-            show(error.localizedDescription)
-            refresh()
-        }
     }
 
     /// Saves a copy of `drive`'s disk, with what was written to it, beside

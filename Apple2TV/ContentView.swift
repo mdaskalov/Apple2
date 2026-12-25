@@ -4,7 +4,7 @@ import SwiftUI
 import UIKit
 
 /// The TV's screen: the Apple's, as big as the safe area lets it be, the
-/// drives' lights beside it, and messages above.  The remote's Back (Menu)
+/// drives' lights and the paddles beside it, and messages above.  The remote's Back (Menu)
 /// button, a game controller's Menu button or a keyboard's F12 (its esc is
 /// the Apple's ESC) brings up the menu
 /// (`MenuView`) and pauses the machine; there, Back returns to the Apple.
@@ -13,6 +13,7 @@ struct ContentView: View {
     @Bindable var model: Apple2
     let library: ImageLibrary
     @AppStorage("ScreenStyle") private var style = Screen.Style.color
+    @AppStorage(Apple2.showsPaddlesKey) private var showsPaddles = true
     @State private var menu = false
     @State private var hint = true
     /// The menu paused the machine (it runs again when the menu closes).
@@ -24,16 +25,19 @@ struct ContentView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .bottomLeading) { DriveLights(model: model) }
             .overlay(alignment: .bottomTrailing) {
-                if hint {
-                    Text("Back button:\nSettings")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.trailing)
+                VStack(alignment: .trailing, spacing: 24) {
+                    if hint {
+                        Text("Back button:\nSettings")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    if showsPaddles, model.joystick { PaddlePanel(model: model) }
                 }
             }
             .overlay(alignment: .top) { messages }
             .background(Color.black.ignoresSafeArea())
-            .background(MenuButton(action: openMenu))
+            .background(MenuButton(action: openMenu) { model.press(0x1B) })
             .fullScreenCover(isPresented: $menu) {
                 // over the whole screen, the Apple's blurred behind it; a
                 // gray under the material: over the Apple's black it was black
@@ -83,6 +87,27 @@ struct ContentView: View {
     }
 }
 
+/// Beside the screen: where the joystick or its paddles are, on Liquid Glass (tvOS
+/// 26), else a material.  As wide as the safe area has room for beside the
+/// Apple's screen: 180 points.
+struct PaddlePanel: View {
+    let model: Apple2
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 24)
+        let positions = PaddlePositions(apple: model, stacked: true)
+            .font(.caption2)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 16)
+            .frame(width: 170)
+        if #available(tvOS 26, *) {
+            positions.glassEffect(.regular, in: shape)
+        } else {
+            positions.background(.regularMaterial, in: shape)
+        }
+    }
+}
+
 /// Beside the screen: a drive's light and track while it turns.
 struct DriveLights: View {
     let model: Apple2
@@ -104,11 +129,17 @@ struct DriveLights: View {
     }
 }
 
-/// Calls `action` when the remote's Back (Menu) button (not a keyboard's esc:
-/// that is the Apple's ESC) is pressed while the
+/// Calls `action` when the remote's Back (Menu) button is pressed while the
 /// Apple's screen has the focus, a game controller's Menu button (a
 /// gamepad in use plays as the joystick only: its buttons don't come as
 /// presses), or a keyboard's F12.  Put it in the background of the screen.
+///
+/// A keyboard's esc comes as Back too, with no key: UIKit doesn't tell
+/// them apart.  But the Siri Remote (and the Remote app on an iPhone) is a
+/// game controller as well, and reports its Back to GameController too: a
+/// Back it didn't report, with a keyboard connected, is the keyboard's esc,
+/// and calls `escape` (the Apple's ESC) instead.  Without a keyboard every
+/// Back is the menu (a TV's remote isn't a game controller).
 ///
 /// The press is taken by a gesture recognizer on the hosting controller's
 /// view, above the screen: left alone, Back on the app's first screen
@@ -116,12 +147,21 @@ struct DriveLights: View {
 /// isn't taken, and closes it.
 struct MenuButton: UIViewRepresentable {
     let action: () -> Void
+    let escape: () -> Void
 
-    func makeUIView(context: Context) -> ReaderView { ReaderView(action: action) }
-    func updateUIView(_ view: ReaderView, context: Context) { view.action = action }
+    func makeUIView(context: Context) -> ReaderView { ReaderView(action: action, escape: escape) }
+    func updateUIView(_ view: ReaderView, context: Context) {
+        view.action = action
+        view.escape = escape
+    }
 
     final class ReaderView: UIView, UIGestureRecognizerDelegate {
         var action: () -> Void
+        var escape: () -> Void
+        /// When the Back press began, and when a game controller last
+        /// reported its Menu (Back) button down (system uptime).
+        private var pressBegan: TimeInterval = 0
+        private var controllerBack: TimeInterval = -1
         private var observers: [NSObjectProtocol] = []
         private lazy var recognizer: UITapGestureRecognizer = {
             let recognizer = UITapGestureRecognizer(target: self, action: #selector(pressed))
@@ -130,19 +170,21 @@ struct MenuButton: UIViewRepresentable {
             return recognizer
         }()
 
-        /// Not a keyboard's esc (it comes as Menu too): that's the Apple's ESC.
-        /// In the Simulator the Mac's esc key is the remote's Back, so it is
-        /// taken there.
+        /// Not a press with a keyboard's esc key (if one ever comes so): that's
+        /// the Apple's ESC.  In the Simulator the Mac's esc key is the remote's
+        /// Back, so it is taken there.
         func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive press: UIPress) -> Bool {
+            pressBegan = ProcessInfo.processInfo.systemUptime
             #if targetEnvironment(simulator)
-            true
+            return true
             #else
-            press.key == nil
+            return press.key == nil
             #endif
         }
 
-        init(action: @escaping () -> Void) {
+        init(action: @escaping () -> Void, escape: @escaping () -> Void) {
             self.action = action
+            self.escape = escape
             super.init(frame: .zero)
             isUserInteractionEnabled = false
         }
@@ -174,7 +216,16 @@ struct MenuButton: UIViewRepresentable {
             ]
         }
 
-        @objc private func pressed() { action() }
+        /// The remote's Back, or (no game controller reported it) a keyboard's
+        /// esc.  The Simulator's remote isn't a game controller.
+        @objc private func pressed() {
+            #if targetEnvironment(simulator)
+            let remote = true
+            #else
+            let remote = abs(controllerBack - pressBegan) < 0.5 || GCKeyboard.coalesced == nil
+            #endif
+            remote ? action() : escape()
+        }
 
         /// F12, as on the ESP32 Apple: the keyboard's esc is the Apple's.
         private func watchKeyboard() {
@@ -184,11 +235,19 @@ struct MenuButton: UIViewRepresentable {
             }
         }
 
+        /// A gamepad's Menu opens the menu at once; the remote's (a micro
+        /// gamepad) is noted for `pressed`, which its press comes to.
         private func watchControllers() {
             for controller in GCController.controllers() {
-                controller.extendedGamepad?.buttonMenu.pressedChangedHandler = { [weak self] _, _, pressed in
+                let gamepad = controller.extendedGamepad != nil
+                let button = controller.extendedGamepad?.buttonMenu ?? controller.microGamepad?.buttonMenu
+                button?.pressedChangedHandler = { [weak self] _, _, pressed in
                     guard pressed else { return }
-                    DispatchQueue.main.async { self?.action() }
+                    DispatchQueue.main.async {
+                        guard let self else { return }
+                        self.controllerBack = ProcessInfo.processInfo.systemUptime
+                        if gamepad { self.action() }
+                    }
                 }
             }
         }

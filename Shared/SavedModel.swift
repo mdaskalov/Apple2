@@ -38,6 +38,11 @@ extension Apple2 {
     static let auxCardKey = "AuxCard"
     /// The key in the user defaults for the joystick.
     static let joystickKey = "Joystick"
+    /// The key in the user defaults for how the joystick moves the paddles (`JoystickMode`).
+    static let joystickModeKey = "JoystickMode"
+    /// The keys in the user defaults for how the joystick steers the paddles (`PaddleSettings`).
+    static let paddleSpeedKey = "PaddleSpeed", paddleAccelerationKey = "PaddleAcceleration"
+    static let paddleRampUpKey = "PaddleRampUp", paddleRangeKey = "PaddleRange"
     /// The key in the user defaults for the //e's caps lock.
     static let capsLockKey = "CapsLock"
     /// The key in the user defaults for the hardware keyboard's layout.
@@ -59,6 +64,8 @@ extension Apple2 {
         apple.auxCard = defaults.object(forKey: auxCardKey) as? Bool ?? true
         if let slots = savedCardSlots() { apple.cardSlots = slots }
         apple.joystick = defaults.object(forKey: joystickKey) as? Bool ?? apple.joystick
+        apple.joystickMode = defaults.string(forKey: joystickModeKey).flatMap(JoystickMode.init) ?? .joystick
+        apple.paddleSettings = savedPaddleSettings()
         apple.capsLock = defaults.object(forKey: capsLockKey) as? Bool ?? apple.capsLock
         apple.keyboardLayout = defaults.string(forKey: keyboardLayoutKey).flatMap(KeyboardLayout.init) ?? .system
         apple.noSlotClock = defaults.object(forKey: noSlotClockKey) as? Bool ?? apple.noSlotClock
@@ -182,6 +189,42 @@ extension Apple2 {
             joystick = newValue
             UserDefaults.standard.set(newValue, forKey: Self.joystickKey)
         }
+    }
+
+    /// How the joystick moves the paddles, kept for the next launch: what
+    /// the Joystick menus' mode picker changes.
+    var savedJoystickMode: JoystickMode {
+        get { joystickMode }
+        set {
+            joystickMode = newValue
+            UserDefaults.standard.set(newValue.rawValue, forKey: Self.joystickModeKey)
+        }
+    }
+
+    /// How the joystick steers the paddles, kept for the next launch: what
+    /// the Joystick menus' bars (`PaddleControl`) change.
+    var savedPaddleSettings: PaddleSettings {
+        get { paddleSettings }
+        set {
+            guard newValue != paddleSettings else { return }
+            paddleSettings = newValue
+            let defaults = UserDefaults.standard
+            defaults.set(newValue.fastest, forKey: Self.paddleSpeedKey)
+            defaults.set(newValue.acceleration, forKey: Self.paddleAccelerationKey)
+            defaults.set(newValue.rampUp, forKey: Self.paddleRampUpKey)
+            defaults.set(newValue.range, forKey: Self.paddleRangeKey)
+        }
+    }
+
+    /// The paddles' settings as the user left them, else the defaults.
+    private static func savedPaddleSettings() -> PaddleSettings {
+        let defaults = UserDefaults.standard
+        var settings = PaddleSettings()
+        settings.fastest = defaults.object(forKey: paddleSpeedKey) as? Float ?? settings.fastest
+        settings.acceleration = defaults.object(forKey: paddleAccelerationKey) as? Float ?? settings.acceleration
+        settings.rampUp = defaults.object(forKey: paddleRampUpKey) as? Float ?? settings.rampUp
+        settings.range = defaults.object(forKey: paddleRangeKey) as? Float ?? settings.range
+        return settings
     }
 
     /// Caps lock, kept in the user defaults for the next launch: what the

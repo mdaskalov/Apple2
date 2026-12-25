@@ -2,14 +2,17 @@ import Apple2Kit
 import SwiftUI
 
 /// The menus: the drives (the toolbar's menus) and the hard disks, each only
-/// with its controller plugged in, and binaries
+/// with its controller plugged in,
 /// in File, the clipboard in Edit, the display and zoom in View, and a Machine menu (the Mac's menu bar, the iPad's ⌘ menu).
-/// `volume` goes in Machine ▸ Sound: each app has its own.
-struct EmulatorCommands<Volume: View>: Commands {
+/// `volume` goes in Machine ▸ Sound, `paddles` (how the joystick steers
+/// them) in Machine ▸ Joystick: each app has its own.
+struct EmulatorCommands<Volume: View, Paddles: View>: Commands {
     @Bindable var model: Apple2
     let scaler: ScreenScaler
     @ViewBuilder let volume: () -> Volume
+    @ViewBuilder let paddles: () -> Paddles
     @AppStorage("ScreenStyle") private var style = Screen.Style.color
+    @AppStorage(Apple2.showsPaddlesKey) private var showsPaddles = true
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
@@ -25,11 +28,6 @@ struct EmulatorCommands<Volume: View>: Commands {
             }
             Divider()
             Button("Send to tvOS…") { model.chooseFilesForTV() }
-            Divider()
-            Button("Load Binary…") { model.chooseBinary(run: false) }
-                .keyboardShortcut("l")
-            Button("Run Binary…") { model.chooseBinary(run: true) }
-                .keyboardShortcut("l", modifiers: [.command, .shift])
         }
         CommandGroup(replacing: .saveItem) {
             Button("Save Memory Dump…") { model.saveMemory() }
@@ -87,7 +85,22 @@ struct EmulatorCommands<Volume: View>: Commands {
                 Toggle("Shell at ] Prompt", isOn: Bindable(AppleShell.shared).isOn)
                     .help("ls, cd, pwd, LOAD, RUN, SAVE, BLOAD, BRUN, mount and umount at Applesoft's ] prompt; ↑ ↓ history, Tab completion")
             }
-            Toggle("Joystick", isOn: $model.savedJoystick)
+            Menu("Joystick") {
+                Toggle("Enable Joystick", isOn: $model.savedJoystick)
+                Divider()
+                ForEach(JoystickMode.allCases, id: \.self) { mode in
+                    Toggle(mode.name, isOn: Binding(get: { model.joystickMode == mode },
+                                                    set: { if $0 { model.savedJoystickMode = mode } }))
+                        .disabled(!model.joystick)
+                }
+                Divider()
+                paddles()
+                // nothing here may read `paddleSettings` (the menu would close as a
+                // slider moves) or `joystickPosition` (as the paddles do)
+                Divider()
+                Toggle("Show Position", isOn: $showsPaddles)
+                    .disabled(!model.joystick)
+            }
             Menu("Peripherals") { PeripheralsMenuItems(apple: model) }
             Picker("Model", selection: $model.savedModel) {
                 ForEach(Apple2.Model.allCases) { Text($0.rawValue).tag($0) }

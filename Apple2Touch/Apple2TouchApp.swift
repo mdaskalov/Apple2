@@ -23,6 +23,8 @@ struct Apple2TouchApp: App {
                     ForEach([0.25, 0.5, 0.75, 1.0], id: \.self) { Text("\(Int($0 * 100))%").tag($0) }
                 }
                 .disabled(!model.sound)
+            } paddles: {
+                // no sliders in this menu: they are in the Machine sheet
             }
         }
     }

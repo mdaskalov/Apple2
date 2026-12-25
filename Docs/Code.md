@@ -13,9 +13,9 @@ One folder per app, so each has its own UI and none of the code needs
 Apple2/               the Mac app (target Apple2)
   Apple2App.swift       one window, the menus, files sent to the app (open -a)
   ContentView.swift        Apple2View, toolbar, drop a disk to boot
-  UI/Files.swift           the open/save panels (disks, binaries, memory) and the clipboard
+  UI/Files.swift           the open/save panels (disks, memory) and the clipboard
   UI/ScreenScaler.swift    the screen's size; fitting the window to it
-  UI/VolumeMenuItem.swift  the volume slider in Machine ▸ Sound
+  UI/SliderMenuItems.swift the sliders in Machine ▸ Sound and Joystick
 Apple2Touch/          the iPhone and iPad app (target Apple2Touch)
   Apple2TouchApp.swift  the scene, the iPad's ⌘ menu, files opened in the app
   ContentView.swift        Apple2View, navigation bar, drop a disk to boot
@@ -25,9 +25,10 @@ Apple2Touch/          the iPhone and iPad app (target Apple2Touch)
   DocumentsFolder.swift    the app's folder in the Files app, its ROMs
 Apple2TV/             the Apple TV app (target Apple2TV)
   MenuView.swift           the menu, the drives, the Images screen
+  MenuSlider.swift         a setting on a bar as a menu row (tvOS has no Slider)
   ImageLibrary.swift       the images received, kept in Library/Caches/Disks
   ImageReceiver.swift      the Bonjour listener
-Shared/               all three apps: saved settings, names, TVTransfer, the ROMs,
+Shared/               all three apps: saved settings, PaddleControls, names, TVTransfer, the ROMs,
                       SystemBell, the shell at ] (Shell/)
 SharedUI/             the Mac and iPhone/iPad apps: menu commands, drive menu,
                       status bar, message bar, volume slider, ScreenScale

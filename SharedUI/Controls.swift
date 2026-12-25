@@ -18,6 +18,28 @@ struct VolumeSlider: View {
     }
 }
 
+/// One of the bars for the steered paddles (`PaddleControl`), its value
+/// over its end; dimmed while the joystick isn't in Paddles mode.
+struct PaddleSlider: View {
+    let apple: Apple2
+    let control: PaddleControl
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(control.title)
+                Spacer()
+                Text(control.text(apple.paddleSettings)).foregroundStyle(.secondary).monospacedDigit()
+            }
+            Slider(value: apple.savedPaddle(control), in: 0 ... 1) { Text(control.title) }
+                .labelsHidden()
+        }
+        .help(control.help)
+        .disabled(!apple.steersPaddles)
+        .opacity(apple.steersPaddles ? 1 : 0.5)
+    }
+}
+
 /// A drive's menu (the toolbar's): `DriveMenuItems` under the drive's icon;
 /// the toolbar has it only with the Disk II card in.
 struct DriveMenu: View {
@@ -154,22 +176,37 @@ extension Apple2 {
     }
 }
 
-/// The drives (motor light, disk, track), the hard disks while their
-/// controller is in, and while the mouse card has the pointer, how to let it go.
+/// The drives with a disk in (motor light, disk, track), the hard disks
+/// with an image, where the joystick or its paddles are
+/// (`PaddlePositions`, as much as fits), and while the mouse card has the pointer, how to let it go.
 struct StatusBar: View {
     let apple: Apple2
+    @AppStorage(Apple2.showsPaddlesKey) private var showsPaddles = true
 
     var body: some View {
         HStack {
-            ForEach(0 ..< 2, id: \.self) { drive($0) }
+            Text(" ").frame(width: 0)       // the bar as high with nothing in it
+            ForEach(0 ..< 2, id: \.self) { i in
+                if let name = apple.drives[i].name { drive(i, name) }
+            }
             if apple.hardDisk {
-                ForEach(0 ..< apple.hardDisks.count, id: \.self) { hardDisk($0) }
+                ForEach(0 ..< apple.hardDisks.count, id: \.self) { i in
+                    if let name = apple.hardDisks[i].name { hardDisk(i, name) }
+                }
             }
             Spacer()
             if apple.mouseCaptured {
                 Label("Press ⌘ to release the mouse", systemImage: "cursorarrow")
                     .foregroundStyle(.secondary)
                     .fixedSize()
+            }
+            if showsPaddles, apple.joystick {
+                ViewThatFits(in: .horizontal) {
+                    PaddlePositions(apple: apple)
+                    PaddlePositions(apple: apple, showsValues: false)
+                    Color.clear.frame(width: 0, height: 0)
+                }
+                .layoutPriority(1)
             }
         }
         .lineLimit(1)
@@ -182,7 +219,7 @@ struct StatusBar: View {
     /// A drive's light and number, and as much as fits of its disk's name,
     /// track, whether it can be written (an open lock) and whether it was
     /// written to and not yet saved.
-    private func drive(_ i: Int) -> some View {
+    private func drive(_ i: Int, _ name: String) -> some View {
         let d = apple.drives[i]
         return HStack(spacing: 5) {
             Circle()
@@ -190,31 +227,26 @@ struct StatusBar: View {
                 .frame(width: 8, height: 8)
             Text("D\(i + 1)").bold().fixedSize()
             ViewThatFits(in: .horizontal) {
-                if let name = d.name {
-                    let track = Text("T\(d.track)").monospacedDigit().foregroundStyle(.secondary)
-                    let modified = Text(d.modified ? "modified" : "").foregroundStyle(.orange)
-                    let writable = Image(systemName: "lock.open.fill").foregroundStyle(.secondary)
-                        .opacity(d.writeProtected ? 0 : 1)
-                    let short = Text(name).truncationMode(.middle)
-                        .frame(minWidth: 30, idealWidth: 30, alignment: .leading)
-                    HStack(spacing: 5) { Text(name); track; writable; modified }
-                    HStack(spacing: 5) { short; track; writable; modified }
-                    HStack(spacing: 5) { short; track }
-                    short
-                } else {
-                    Text("empty").foregroundStyle(.secondary)
-                }
+                let track = Text("T\(d.track)").monospacedDigit().foregroundStyle(.secondary)
+                let modified = Text(d.modified ? "modified" : "").foregroundStyle(.orange)
+                let writable = Image(systemName: "lock.open.fill").foregroundStyle(.secondary)
+                    .opacity(d.writeProtected ? 0 : 1)
+                let short = Text(name).truncationMode(.middle)
+                    .frame(minWidth: 30, idealWidth: 30, alignment: .leading)
+                HStack(spacing: 5) { Text(name); track; writable; modified }
+                HStack(spacing: 5) { short; track; writable; modified }
+                HStack(spacing: 5) { short; track }
+                short
                 Color.clear.frame(width: 0, height: 0)
             }
         }
-        .help(d.name.map { "\($0) (\(d.format), \(d.writeProtected ? "write protected" : "writable"))" }
-            ?? "Drive \(i + 1) is empty")
+        .help("\(name) (\(d.format), \(d.writeProtected ? "write protected" : "writable"))")
         .frame(minWidth: 64, maxWidth: 260, alignment: .leading)
     }
 
     /// A hard disk drive's light (read or written) and number, and as much
     /// as fits of its image's name and whether it can be written.
-    private func hardDisk(_ i: Int) -> some View {
+    private func hardDisk(_ i: Int, _ name: String) -> some View {
         let d = apple.hardDisks[i]
         return HStack(spacing: 5) {
             Circle()
@@ -222,22 +254,17 @@ struct StatusBar: View {
                 .frame(width: 8, height: 8)
             Text("H\(i + 1)").bold().fixedSize()
             ViewThatFits(in: .horizontal) {
-                if let name = d.name {
-                    let writable = Image(systemName: "lock.open.fill").foregroundStyle(.secondary)
-                        .opacity(d.writeProtected ? 0 : 1)
-                    let short = Text(name).truncationMode(.middle)
-                        .frame(minWidth: 30, idealWidth: 30, alignment: .leading)
-                    HStack(spacing: 5) { Text(name); writable }
-                    HStack(spacing: 5) { short; writable }
-                    short
-                } else {
-                    Text("empty").foregroundStyle(.secondary)
-                }
+                let writable = Image(systemName: "lock.open.fill").foregroundStyle(.secondary)
+                    .opacity(d.writeProtected ? 0 : 1)
+                let short = Text(name).truncationMode(.middle)
+                    .frame(minWidth: 30, idealWidth: 30, alignment: .leading)
+                HStack(spacing: 5) { Text(name); writable }
+                HStack(spacing: 5) { short; writable }
+                short
                 Color.clear.frame(width: 0, height: 0)
             }
         }
-        .help(d.name.map { "Hard disk \(i + 1): \($0) (\(d.blocks) blocks, \(d.writeProtected ? "write protected" : "writable"))" }
-            ?? "Hard disk \(i + 1) is empty")
+        .help("Hard disk \(i + 1): \(name) (\(d.blocks) blocks, \(d.writeProtected ? "write protected" : "writable"))")
         .frame(minWidth: 64, maxWidth: 220, alignment: .leading)
     }
 }

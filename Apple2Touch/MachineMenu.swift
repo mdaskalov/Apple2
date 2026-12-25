@@ -2,7 +2,7 @@ import Apple2Kit
 import SwiftUI
 
 /// What the Mac has in its menus and toolbar: the machine's controls, the
-/// drives, binaries and the memory, the clipboard, the display, the sound,
+/// drives, the memory, the clipboard, the display, the sound,
 /// keyboard, joystick, peripherals and model, the hard disks, the info.  A
 /// sheet with pages for what the Mac has as submenus, from a button in the
 /// glass capsule at the top right (`ContentView`).
@@ -86,10 +86,6 @@ private struct MachinePanel: View {
                     Button("Send to tvOS…", systemImage: "appletv") { close { model.chooseFilesForTV() } }
                 }
                 Section {
-                    Button("Load Binary…", systemImage: "square.and.arrow.down") {
-                        close { model.chooseBinary(run: false) }
-                    }
-                    Button("Run Binary…", systemImage: "play") { close { model.chooseBinary(run: true) } }
                     Button("Save Memory Dump…", systemImage: "square.and.arrow.up") { close(model.saveMemory) }
                 }
                 Section {
@@ -110,7 +106,11 @@ private struct MachinePanel: View {
                     } label: {
                         Label("Keyboard", systemImage: "keyboard")
                     }
-                    Toggle("Joystick", systemImage: "gamecontroller", isOn: $model.savedJoystick)
+                    NavigationLink {
+                        JoystickPage(apple: model)
+                    } label: {
+                        Label("Joystick", systemImage: "gamecontroller")
+                    }
                     NavigationLink {
                         PeripheralsPage(apple: model)
                     } label: {
@@ -160,6 +160,31 @@ private struct KeyboardPage: View {
             Toggle("Shell at ] Prompt", isOn: Bindable(AppleShell.shared).isOn)
         }
         .navigationTitle("Keyboard")
+    }
+}
+
+/// Machine ▸ Joystick: plugged in or not, and how it moves the paddles.
+private struct JoystickPage: View {
+    @Bindable var apple: Apple2
+    @AppStorage(Apple2.showsPaddlesKey) private var showsPaddles = true
+
+    var body: some View {
+        List {
+            Toggle("Enable Joystick", isOn: $apple.savedJoystick)
+            Picker("Mode", selection: $apple.savedJoystickMode) {
+                ForEach(JoystickMode.allCases, id: \.self) { Text($0.name).tag($0) }
+            }
+            .pickerStyle(.inline)
+            .disabled(!apple.joystick)
+            Toggle("Show Position", isOn: $showsPaddles)
+                .disabled(!apple.joystick)
+            if apple.steersPaddles {
+                Section("Paddles") {
+                    ForEach(PaddleControl.allCases, id: \.self) { PaddleSlider(apple: apple, control: $0) }
+                }
+            }
+        }
+        .navigationTitle("Joystick")
     }
 }
 

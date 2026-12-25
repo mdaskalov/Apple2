@@ -46,14 +46,8 @@ ProDOS sees both disks as slot 7, drives 1 and 2.
 
 ## Binaries
 
-⌘L (*Load Binary…*) loads a file into memory. Give an address in hex, or
-leave it empty to use the address in the file name (`NAME#06XXXX`, as
-Apple2Kit's `dsk.py extract` names files), or $0800. An AppleSingle file, as
-cc65 writes it, loads at its own address. *Run it* jumps to it, as `BRUN`
-does.
-
-You can also load and run binaries from the [shell](Shell.md):
-`BRUN HELLO`.
+Load and run binaries from the [shell](Shell.md) at the `]` prompt: `cd` to
+the folder, then `BLOAD HELLO` or `BRUN HELLO`.
 
 ## Cards
 
@@ -91,6 +85,23 @@ removing the hard disk controller detaches its images.
 Machine ▸ *Joystick* (on by default) plugs in a joystick. A game controller
 works as one: the left stick or d-pad moves it, A/X is button 0 and B/Y is
 button 1. With it off, nothing is plugged in: some games then use the keys.
+
+*Joystick* springs back to the middle when you let go. *Paddles* stay where
+you leave them, and the stick moves them; for games made for paddles, such as
+Galaxian. In *Paddles* you can set, kept for the next launch:
+
+- *Speed*: how fast they move with the stick all the way over. Galaxian's ship
+  keeps up with 20 (the default); games where you cross the screen quickly,
+  such as Breakout, need more.
+- *Acceleration*: how soon that speed comes as you push the stick. High: fast
+  early; 50%: evenly; low: slow until near the end.
+- *Ramp-Up*: the time to get up to speed, off by default. For a d-pad or the
+  Siri Remote, which are always all the way over.
+- *Range*: how far they go, in percent, the same to both sides of the middle.
+  At 49% (the default) Galaxian's ship turns back at once at the screen's
+  right edge; 100% is all the way, 0 to 255.
+
+On the iPad they are in the Machine sheet (…), not the ⌘ menu.
 
 ## Display
 

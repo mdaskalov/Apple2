@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The menu over the Apple's screen: what the Mac has in its menu bar and
 /// toolbar.  The drives (each with the disk images to put in), the images,
-/// the machine, the display, text to type (the remote has no keys),
-/// binaries.  The machine is paused while it is up.  An action that goes on
+/// the machine, the display, text to type (the remote has no keys).
+/// The machine is paused while it is up.  An action that goes on
 /// with the Apple closes the menu (`close`).
 ///
 /// Laid out as the Settings app: the Apple logo and the machine on the
@@ -36,14 +36,16 @@ struct MenuView: View {
                         .font(.title2.bold())
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
-                    Group {
-                        if let page = navigation.pages.last {
-                            page.content
-                        } else {
-                            mainPage
+                    // the pages under the one shown stay, unseen: gone back
+                    // to, each is scrolled as it was, the row it was left
+                    // from there to focus (a list made anew has only the
+                    // rows at its top)
+                    ZStack {
+                        mainPage.menuPage(shown: navigation.pages.isEmpty)
+                        ForEach(navigation.pages) { page in
+                            page.content.menuPage(shown: page.id == navigation.pages.last?.id)
                         }
                     }
-                    .id(navigation.pages.last?.id)
                     .padding(.trailing, 80)
                     .frame(width: width)
                     .focusScope(scope)
@@ -132,35 +134,21 @@ struct MenuView: View {
                     KeyboardView(model: model, close: close)
                 }
                 .menuHelp("Type a line, Esc, Caps Lock, the shell at the ] prompt.")
-                Toggle("Joystick", systemImage: "arcade.stick", isOn: $model.savedJoystick)
+                MenuLink(title: "Joystick", systemImage: "arcade.stick",
+                         value: model.joystick ? model.joystickMode.name : "Off") {
+                    JoystickView(model: model)
+                }
+                .menuHelp("On or off, and whether it springs back to the middle (Joystick) "
+                    + "or moves paddles that stay put (Paddles).")
                 MenuLink(title: "Peripherals", systemImage: "memorychip") {
                     PeripheralsView(model: model)
                 }
                 .menuHelp("The cards in the slots, the language card, the No-Slot Clock, Fast Disk.")
-                ChoiceLink(title: "Model", systemImage: "cpu", selection: $model.savedModel, options: Apple2.Model.allCases) { $0.rawValue }
-            }
-            MenuSection(heading: "View") {
                 ChoiceLink(title: "Display", systemImage: "display", selection: $style, options: Screen.Style.allCases) { $0.menuName }
-            }
-            MenuSection(heading: "Memory and CPU") {
-                MenuLink(title: "Load Binary…", systemImage: "square.and.arrow.down", pageTitle: "Load Binary") {
-                    binaries(run: false)
-                }
-                MenuLink(title: "Run Binary…", systemImage: "play", pageTitle: "Run Binary") { binaries(run: true) }
+                ChoiceLink(title: "Model", systemImage: "cpu", selection: $model.savedModel, options: Apple2.Model.allCases) { $0.rawValue }
             }
         }
         .libraryStatus(library)
-    }
-
-/// The binaries received, to load into memory; `run`: and run.
-    private func binaries(run: Bool) -> some View {
-        List {
-            ImageSection(library: library, files: library.binaries,
-                         empty: "No binaries yet: send them while Images… is open.") { file in
-                library.load(file, into: model, run: run)
-                close()
-            }
-        }
     }
 }
 
@@ -212,12 +200,44 @@ struct SoundView: View {
                 Toggle("Sound", systemImage: "speaker.wave.2", isOn: $model.sound)
                 Toggle("System Bell", systemImage: "bell", isOn: $model.savedSystemBell)
                     .disabled(!model.sound)
-                ChoiceLink(title: "Volume", systemImage: "speaker.plus", selection: $model.savedVolume, options: [0.25, 0.5, 0.75, 1.0]) {
-                    "\(Int($0 * 100))%"
-                }
-                .disabled(!model.sound)
+                MenuSlider(title: "Volume", systemImage: "speaker.plus", value: $model.savedVolume,
+                           text: "\(Int((model.volume * 100).rounded()))%")
+                    .disabled(!model.sound)
             }
             .menuRows()
+        }
+    }
+}
+
+/// The joystick, as the Mac's Machine ▸ Joystick has it: on or off, and
+/// how it moves the paddles.
+struct JoystickView: View {
+    @Bindable var model: Apple2
+    @AppStorage(Apple2.showsPaddlesKey) private var showsPaddles = true
+
+    var body: some View {
+        List {
+            Section {
+                Toggle("Joystick", systemImage: "arcade.stick", isOn: $model.savedJoystick)
+                ChoiceLink(title: "Mode", systemImage: "dial.medium", selection: $model.savedJoystickMode,
+                           options: JoystickMode.allCases) { $0.name }
+                    .disabled(!model.joystick)
+                    .menuHelp("Joystick: back in the middle when let go. "
+                        + "Paddles: stay where left, the stick moves them, the further over the faster.")
+                Toggle("Show Position", systemImage: "slider.horizontal.below.rectangle", isOn: $showsPaddles)
+                    .disabled(!model.joystick)
+                    .menuHelp("Where the joystick or the paddles are, beside the Apple's screen.")
+            }
+            .menuRows()
+            if model.joystick, model.joystickMode == .paddles {
+                MenuSection(heading: "Paddles") {
+                    ForEach(PaddleControl.allCases, id: \.self) { control in
+                        MenuSlider(title: control.title, systemImage: control.systemImage,
+                                   value: model.savedPaddle(control), text: control.text(model.paddleSettings))
+                            .menuHelp(control.help)
+                    }
+                }
+            }
         }
     }
 }
@@ -243,9 +263,8 @@ struct KeyboardView: View {
                     .menuHelp("Many games' key to play with the joystick.")
                 Toggle("Caps Lock", systemImage: "capslock", isOn: $model.savedCapsLock)
                     .disabled(!model.model.isIIe)
-                Picker("Keyboard Layout", systemImage: "globe", selection: $model.savedKeyboardLayout) {
-                    ForEach(KeyboardLayout.allCases, id: \.self) { Text($0.name) }
-                }
+                ChoiceLink(title: "Keyboard Layout", systemImage: "globe", selection: $model.savedKeyboardLayout,
+                           options: KeyboardLayout.allCases) { $0.name }
                 .menuHelp("A Bluetooth keyboard's keys as the system's layout gives them, or as a US keyboard's.")
                 Toggle("Shell at ] Prompt", systemImage: "terminal", isOn: Bindable(AppleShell.shared).isOn)
                     .menuHelp("ls, cd, pwd, LOAD, RUN, SAVE, BLOAD, BRUN, mount and umount at Applesoft's ] prompt.")
@@ -436,7 +455,7 @@ struct ImageSection: View {
         Section {
             if let heading { MenuHeading(heading) }
             // the row takes the focus: on a page with nothing focused (an
-            // empty drive 2, Load Binary) Back wouldn't go back
+            // empty drive 2) Back wouldn't go back
             if files.isEmpty {
                 MenuInfo { Text("None yet.") }.menuRows()
             }
@@ -512,10 +531,12 @@ private struct MenuPagePreview<Content: View>: View {
             Text(navigation.pages.last?.title ?? title)
                 .font(.title2.bold())
                 .foregroundStyle(.secondary)
-            Group {
-                if let page = navigation.pages.last { page.content } else { content() }
+            ZStack {
+                content().menuPage(shown: navigation.pages.isEmpty)
+                ForEach(navigation.pages) { page in
+                    page.content.menuPage(shown: page.id == navigation.pages.last?.id)
+                }
             }
-            .id(navigation.pages.last?.id)
             .focusScope(scope)
             Text(navigation.help ?? " ")
                 .font(.callout)
@@ -544,6 +565,12 @@ private struct MenuPagePreview<Content: View>: View {
 
 #Preview("Sound") {
     MenuPagePreview(title: "Sound") { SoundView(model: .preview()) }
+}
+
+#Preview("Joystick") {
+    let model = Apple2.preview()
+    model.joystickMode = .paddles
+    return MenuPagePreview(title: "Joystick") { JoystickView(model: model) }
 }
 
 #Preview("Keyboard") {

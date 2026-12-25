@@ -14,7 +14,9 @@ struct Apple2App: App {
         .defaultSize(width: 1180, height: 900)
         .commands {
             EmulatorCommands(model: delegate.model, scaler: delegate.scaler) {
-                Button(VolumeMenuItem.title) {} // becomes the slider: VolumeMenuItem
+                Button(SliderMenuItems.volume) {} // becomes the slider: SliderMenuItems
+            } paddles: {
+                ForEach(PaddleControl.allCases, id: \.self) { Button($0.title) {} } // these too
             }
         }
     }
@@ -25,7 +27,7 @@ struct Apple2App: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = Apple2.saved()
     let scaler = ScreenScaler()
-    private var volumeItem: VolumeMenuItem?
+    private var sliderItems: SliderMenuItems?
 
     func application(_ application: NSApplication, open urls: [URL]) {
         guard let first = urls.first else { return }
@@ -36,7 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// A fresh start each launch: no disks in (`Apple2.saved`), the
     /// shell's history gone (its mounted disks too: `AppleShell.cleanUpVolumes`).
     func applicationDidFinishLaunching(_ notification: Notification) {
-        volumeItem = VolumeMenuItem(apple: model)
+        sliderItems = SliderMenuItems(apple: model)
         Shell.shared.clearHistory()
     }
 

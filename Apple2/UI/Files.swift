@@ -65,19 +65,6 @@ extension Apple2 {
         sendFilesToTV(panel.urls)
     }
 
-    /// Asks for a binary file (as `dsk.py extract` writes one) and the address
-    /// to load it at; `run`: and runs it.
-    func chooseBinary(run: Bool) {
-        let options = BinaryOptions()
-        let panel = NSOpenPanel()
-        panel.message = run ? "A binary file to load into memory and run" : "A binary file to load into memory"
-        panel.prompt = run ? "Run" : "Load"
-        panel.accessoryView = NSHostingView(rootView: BinaryOptionsView(options: options).padding(10))
-        panel.isAccessoryViewDisclosed = true
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        load(url, at: Self.typedAddress(options.address), run: run)
-    }
-
     /// Saves drive `drive`'s disk, with what was written to it, where the user says.
     func saveDisk(drive: Int) {
         guard let name = drives[drive].name else { return }
@@ -115,23 +102,5 @@ extension Apple2 {
     func copyScreen() {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(screenText, forType: .string)
-    }
-}
-
-@Observable
-private final class BinaryOptions {
-    var address = ""
-}
-
-/// Below the open panel: where to load the binary.
-private struct BinaryOptionsView: View {
-    @Bindable var options: BinaryOptions
-
-    var body: some View {
-        LabeledContent("Load at $") {
-            TextField("from name or 0800", text: $options.address)
-                .frame(width: 130)
-        }
-        .help("Hex address; empty: the #TTXXXX in the file's name (as dsk.py extract writes), else $0800")
     }
 }

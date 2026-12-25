@@ -37,6 +37,8 @@ extension EnvironmentValues {
     @Entry var menuScope: Namespace.ID?
     /// The row only shows something (`MenuInfo`): its text in gray.
     @Entry var menuInfoRow = false
+    /// What the row does (`menuHelp`).
+    @Entry var menuHelpText: String?
 }
 
 /// The focus a row asks for when its page comes up.
@@ -54,36 +56,26 @@ private struct MenuFocus: ViewModifier {
 }
 
 extension View {
+    /// A page of the menu: `shown`, or under another one – unseen, and its
+    /// rows not to be focused.
+    func menuPage(shown: Bool) -> some View {
+        opacity(shown ? 1 : 0)
+            .disabled(!shown)
+            .accessibilityHidden(!shown)
+    }
+
     /// Focused when its page comes up if `preferred`.
     func menuFocus(_ preferred: Bool) -> some View {
         modifier(MenuFocus(preferred: preferred))
     }
 }
 
-/// Sets the menu's help to `text` while it has the focus.
-private struct MenuHelp: ViewModifier {
-    @Environment(MenuNavigation.self) private var navigation
-    @FocusState private var focused: Bool
-    let text: String
-
-    func body(content: Content) -> some View {
-        content
-            .focused($focused)
-            .onChange(of: focused) {
-                if focused {
-                    navigation.help = text
-                } else if navigation.help == text {
-                    navigation.help = nil
-                }
-            }
-    }
-}
-
 extension View {
     /// What the row does, shown under the badge while it has the focus (as
-    /// in the Settings app).
+    /// in the Settings app): `MenuRowStyle` sees to it.  Not with `focused`
+    /// around the row: it then didn't get the focus back (`menuFocus`).
     func menuHelp(_ text: String) -> some View {
-        modifier(MenuHelp(text: text))
+        environment(\.menuHelpText, text)
     }
 }
 
@@ -151,6 +143,8 @@ struct MenuRowStyle: ButtonStyle {
         @Environment(\.isFocused) private var focused
         @Environment(\.isEnabled) private var enabled
         @Environment(\.menuInfoRow) private var info
+        @Environment(\.menuHelpText) private var help
+        @Environment(MenuNavigation.self) private var navigation
         let configuration: Configuration
 
         var body: some View {
@@ -158,6 +152,14 @@ struct MenuRowStyle: ButtonStyle {
                 .menuCapsule(focused: focused, dimmed: info || !enabled)
                 .scaleEffect(configuration.isPressed ? 0.98 : 1)
                 .animation(.easeOut(duration: 0.15), value: focused)
+                .onChange(of: focused) {
+                    guard let help else { return }
+                    if focused {
+                        navigation.help = help
+                    } else if navigation.help == help {
+                        navigation.help = nil
+                    }
+                }
         }
     }
 }

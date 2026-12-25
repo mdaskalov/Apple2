@@ -27,8 +27,9 @@ nonisolated enum DocumentsFolder {
         Apple2's folder. Copy files here in the Files app, or in the Finder \
         with the iPhone or iPad connected to the Mac.
 
-        Disk images (.dsk .do .po .nib) and binaries: the app's file dialogs \
-        start here; they open files from iCloud Drive and other places too.
+        Disk images (.dsk .do .po .nib): the app's file dialogs start here; \
+        they open files from iCloud Drive and other places too. Binaries: \
+        BLOAD and BRUN in the shell at the ] prompt.
 
         ROMs to use instead of the app's own, by these names: apple2.rom (12K), \
         apple2plus.rom (12K), apple2e.rom (16K), apple2ee.rom (16K), disk2.rom \
